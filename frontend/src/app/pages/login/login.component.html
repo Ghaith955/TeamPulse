@@ -1,0 +1,64 @@
+<div class="login">
+  <!-- The "pulse" line behind the card, with a beat on each side of it,
+       is drawn once when the page opens (see the CSS). -->
+  <svg class="pulse-line" viewBox="0 0 1200 240" aria-hidden="true">
+    <path pathLength="1" d="M0 120 H170 L225 60 L262 190 L292 85 L312 120 H880 L930 50 L968 200 L998 80 L1020 120 H1200" />
+  </svg>
+
+  <div class="login-card">
+    <div class="brand">
+      <span class="brand-mark"><app-icon name="pulse" [size]="20"></app-icon></span>
+      TeamPulse
+    </div>
+
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to look after your team's people, leave and attendance.</p>
+
+    <!-- #form="ngForm" names the form so the template can pass it to submit().
+         (ngSubmit) fires on the button click and on Enter. novalidate turns off the
+         browser's own pop-up messages; we show our own. -->
+    <form #form="ngForm" (ngSubmit)="submit(form)" novalidate>
+      <!-- Shown only when `error` has text. role="alert" makes screen readers announce it. -->
+      <div class="alert alert-error" *ngIf="error" role="alert">
+        <app-icon name="alert"></app-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <!-- [(ngModel)] is two-way binding: typing updates `email` in the component,
+             and setting `email` in code updates the input. `name` is required inside a form. -->
+        <input id="email" class="input" type="email" name="email" [(ngModel)]="email" required autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password">
+          <input
+            id="password"
+            class="input"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            required
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="reveal"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword"
+          >
+            <app-icon [name]="showPassword ? 'eye-off' : 'eye'"></app-icon>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-accent submit" type="submit" [disabled]="loading">
+        {{ loading ? 'Signing in…' : 'Sign in' }}
+        <app-icon *ngIf="!loading" name="arrow-right"></app-icon>
+      </button>
+    </form>
+  </div>
+</div>

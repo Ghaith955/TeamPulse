@@ -1,0 +1,36 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
+
+.form-card { padding: 8px 28px 24px; }
+.form-card > .alert { margin: 20px 0 0; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+.section { padding: 24px 0; }
+.section + .section { border-top: 1px solid var(--line); }
+.section h2 { margin-bottom: 16px; font-size: 17px; font-weight: 650; }
+.hint { font-size: 12.5px; color: var(--text-3); }
+
+/* Radio buttons as pills */
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice label {
+  position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 16px;
+  border: 1px solid #d9d9e1; border-radius: 999px; background: #fff; font-weight: 500; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.choice label:hover { border-color: #c5c5cf; }
+.choice label.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+.form-actions { padding-top: 20px; border-top: 1px solid var(--line); }
+
+/* Preview column: stays in view while the form scrolls. */
+.preview { position: sticky; top: 96px; display: grid; gap: 12px; }
+.preview p { font-size: 13px; padding: 0 4px; }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .preview { display: none; }
+}
+@media (max-width: 720px) {
+  .form-card { padding: 4px 18px 20px; }
+}

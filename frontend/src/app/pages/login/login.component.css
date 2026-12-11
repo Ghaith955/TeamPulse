@@ -1,0 +1,46 @@
+.login {
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; place-items: center;
+  padding: 32px 16px;
+  background: var(--band);
+}
+
+/* The brand's pulse, drawn across the screen once (stroke-dashoffset animates from hidden to drawn). */
+.pulse-line { position: absolute; left: 0; top: 50%; width: 100%; height: auto; aspect-ratio: 5 / 1; transform: translateY(-50%); pointer-events: none; }
+/* pathLength="1" (in the HTML) makes the whole line 1 unit long, so a dash of 1
+   shifted by 1 hides it, and animating the shift to 0 draws it from left to right. */
+.pulse-line path {
+  fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.4;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 1.8s var(--ease-out) 0.15s forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.login-card {
+  position: relative; width: 100%; max-width: 420px;
+  padding: 36px 32px 32px; border-radius: 20px;
+  background: var(--surface); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+  animation: rise 0.5s var(--ease-out) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+.brand-mark { width: 36px; height: 36px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; }
+
+h1 { font-size: 26px; font-weight: 650; }
+.lead { color: var(--text-2); margin: 6px 0 24px; }
+
+form { display: grid; gap: 16px; }
+.alert { margin-bottom: 0; }
+
+.password { position: relative; }
+.password .input { padding-right: 46px; }
+.reveal {
+  position: absolute; right: 4px; top: 4px; width: 34px; height: 34px;
+  border: 0; border-radius: 8px; background: none; color: var(--text-3);
+  display: grid; place-items: center; cursor: pointer;
+}
+.reveal:hover { background: var(--surface-soft); color: var(--text); }
+
+.submit { width: 100%; min-height: 46px; margin-top: 6px; }

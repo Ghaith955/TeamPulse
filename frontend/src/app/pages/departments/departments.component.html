@@ -1,0 +1,120 @@
+<!-- ===== Dark band ===== -->
+<section class="band">
+  <div class="band-inner">
+    <div class="page-head">
+      <div>
+        <h1>Departments</h1>
+        <p class="sub">{{ summary }}</p>
+      </div>
+      <button class="btn btn-accent" type="button" (click)="startAdd()"><app-icon name="plus"></app-icon> Add department</button>
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <div class="page-inner">
+    <div class="alert alert-error" *ngIf="error" role="alert">
+      <app-icon name="alert"></app-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- ===== Add / edit panel (shown while `editing` is set) ===== -->
+    <form class="card panel" *ngIf="editing as draft" #form="ngForm" (ngSubmit)="save(form)" novalidate>
+      <h2>{{ draft.id ? 'Edit department' : 'New department' }}</h2>
+      <div class="alert alert-error" *ngIf="formError" role="alert">
+        <app-icon name="alert"></app-icon>
+        <span>{{ formError }}</span>
+      </div>
+      <div class="panel-grid">
+        <div class="field">
+          <label for="depName">Name *</label>
+          <!-- #nameInput lets the component put the cursor here when the panel opens. -->
+          <input #nameInput id="depName" class="input" name="name" [(ngModel)]="draft.name" required maxlength="60" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="depManager">Manager</label>
+          <select id="depManager" class="input" name="manager" [(ngModel)]="draft.manager">
+            <option value="">No manager</option>
+            <option *ngFor="let p of people" [value]="p._id">{{ p.firstName }} {{ p.lastName }}</option>
+          </select>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-ghost" type="button" (click)="editing = null">Cancel</button>
+          <button class="btn btn-accent" type="submit" [disabled]="saving">
+            {{ saving ? 'Saving…' : draft.id ? 'Save changes' : 'Create department' }}
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- ===== One card per department ===== -->
+    <div class="deps" *ngIf="loading && !departments.length" aria-hidden="true">
+      <div class="card dep-card" *ngFor="let i of [1, 2, 3, 4]">
+        <span class="skeleton sk-title"></span>
+        <span class="skeleton sk-text"></span>
+        <span class="skeleton sk-block"></span>
+      </div>
+    </div>
+
+    <div class="deps" *ngIf="departments.length">
+      <article class="card dep-card" *ngFor="let d of departments" [class.menu-open]="openMenu === d._id">
+        <div class="kebab-wrap">
+          <button class="kebab" type="button" (click)="toggleMenu(d._id, $event)" [attr.aria-expanded]="openMenu === d._id" [attr.aria-label]="'More actions for ' + d.name">
+            <app-icon name="more"></app-icon>
+          </button>
+          <div class="menu" *ngIf="openMenu === d._id" (click)="$event.stopPropagation()">
+            <ng-container *ngIf="confirmDelete !== d._id; else confirmTpl">
+              <button type="button" (click)="startEdit(d)"><app-icon name="edit"></app-icon> Edit</button>
+              <button type="button" class="danger" (click)="confirmDelete = d._id"><app-icon name="trash"></app-icon> Delete</button>
+            </ng-container>
+            <ng-template #confirmTpl>
+              <p class="menu-confirm">Delete {{ d.name }}? This only works once nobody is in it.</p>
+              <div class="menu-confirm-actions">
+                <button class="btn btn-ghost btn-sm" type="button" (click)="confirmDelete = null">Cancel</button>
+                <button class="btn btn-danger btn-sm" type="button" [disabled]="deleting" (click)="remove(d)">Delete</button>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="dep-name">{{ d.name }}</h2>
+          <p class="dep-count"><span class="num">{{ d.headcount }}</span> {{ d.headcount === 1 ? 'person' : 'people' }}</p>
+        </div>
+
+        <!-- Up to five faces, then "+3" for the rest. -->
+        <div class="stack" *ngIf="membersOf(d._id).length; else nobody">
+          <app-avatar *ngFor="let p of membersOf(d._id).slice(0, 5)" [first]="p.firstName" [last]="p.lastName" [photo]="p.photo" [size]="34" [title]="p.firstName + ' ' + p.lastName"></app-avatar>
+          <span class="more num" *ngIf="membersOf(d._id).length > 5">+{{ membersOf(d._id).length - 5 }}</span>
+        </div>
+        <ng-template #nobody><p class="muted nobody">No one in this department yet.</p></ng-template>
+
+        <div class="manager">
+          <ng-container *ngIf="d.manager as m; else noManager">
+            <app-avatar [first]="m.firstName" [last]="m.lastName" [photo]="m.photo" [size]="36"></app-avatar>
+            <span class="person-text">
+              <span class="person-name">{{ m.firstName }} {{ m.lastName }}</span>
+              <span class="person-sub">Manager</span>
+            </span>
+          </ng-container>
+          <ng-template #noManager>
+            <span class="muted">No manager yet</span>
+            <button class="link-btn" type="button" (click)="startEdit(d)">Choose one</button>
+          </ng-template>
+        </div>
+
+        <!-- Opens the directory filtered to this department (?department=id). -->
+        <a class="dep-link" routerLink="/employees" [queryParams]="{ department: d._id }">
+          See people <app-icon name="arrow-right" [size]="15"></app-icon>
+        </a>
+      </article>
+    </div>
+
+    <div class="card empty" *ngIf="!loading && !departments.length && !editing">
+      <div class="empty-icon"><app-icon name="building" [size]="24"></app-icon></div>
+      <h3>No departments yet</h3>
+      <p>Departments group your people, so you can filter the directory and see headcount per team.</p>
+      <button class="btn btn-accent" type="button" (click)="startAdd()"><app-icon name="plus"></app-icon> Add department</button>
+    </div>
+  </div>
+</div>

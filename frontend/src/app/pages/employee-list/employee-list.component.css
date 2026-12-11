@@ -1,0 +1,43 @@
+/* ----- Band ----- */
+.search-chip { min-width: 280px; padding-left: 13px; cursor: text; }
+.search-chip app-icon { color: var(--band-muted); }
+.search-chip input { flex: 1; }
+.search-chip input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.chip-clear { color: var(--band-muted); }
+.chip-clear:hover { color: var(--band-text); }
+
+/* ----- Grid of cards: 5 across at 1440px, fewer as the screen narrows ----- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: 20px; }
+.refreshing { opacity: 0.55; transition: opacity 0.2s; }
+app-employee-card.menu-open { z-index: 5; } /* keep an open menu above the neighbouring cards */
+
+/* Skeletons */
+.sk-card { display: flex; flex-direction: column; align-items: center; padding: 26px 14px 14px; }
+.sk-avatar { width: 72px; height: 72px; border-radius: 50%; }
+.sk-line { width: 60%; height: 14px; margin-top: 16px; }
+.sk-line.short { width: 40%; margin-top: 8px; }
+.sk-block { align-self: stretch; height: 58px; margin-top: 14px; border-radius: var(--radius-block); }
+.sk-block + .sk-block { margin-top: 8px; }
+.sk-table { padding: 8px 20px; }
+.sk-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.sk-row + .sk-row { border-top: 1px solid var(--line); }
+.sk-dot { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+.sk-row .sk-line { width: 40%; margin: 0; }
+
+/* ----- List view ----- */
+.table-card { padding: 0; overflow: hidden; }
+.table { min-width: 900px; }
+.nowrap { white-space: nowrap; }
+.contact-cell { font-size: 13px; }
+.contact-cell a { display: block; color: var(--text-2); text-decoration: none; }
+.contact-cell a:hover { color: var(--accent-ink); }
+.row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+/* ----- Pager ----- */
+.pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.pager-buttons { display: flex; align-items: center; gap: 12px; }
+.page-of { font-size: 13.5px; color: var(--text-2); }
+
+@media (max-width: 720px) {
+  .search-chip { flex: 1 1 100%; min-width: 0; }
+}

@@ -1,0 +1,130 @@
+<!-- ===== Dark band ===== -->
+<section class="band">
+  <div class="band-inner">
+    <div class="page-head">
+      <div>
+        <h1>Attendance</h1>
+        <p class="sub">
+          {{ now | date: 'EEEE, d MMMM' }} · {{ todayRecords.length }} of {{ people.length }} checked in · {{ inNow }} in now
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <div class="page-inner grid">
+    <!-- ===== Record time ===== -->
+    <section class="card clock-card">
+      <h2>Record time</h2>
+      <!-- The live clock: `now` is replaced every second in the component. -->
+      <p class="clock num" aria-hidden="true">{{ now | date: 'HH:mm' }}<span>:{{ now | date: 'ss' }}</span></p>
+
+      <div class="field">
+        <label for="attEmployee">Employee</label>
+        <!-- [ngModel] shows the value, (ngModelChange) hands a new choice to pickEmployee(). -->
+        <select id="attEmployee" class="input" [ngModel]="employee" (ngModelChange)="pickEmployee($event)">
+          <option value="" disabled>Choose someone</option>
+          <option *ngFor="let p of people" [value]="p._id">{{ p.firstName }} {{ p.lastName }}</option>
+        </select>
+      </div>
+
+      <!-- What the chosen person has done today. -->
+      <p class="today-status" *ngIf="employee">
+        <ng-container *ngIf="chosenRecord as r; else notYet">
+          <span class="dot" [class.out]="r.checkOut"></span>
+          In at {{ clockTime(r.checkIn) }}<ng-container *ngIf="r.checkOut">, out at {{ clockTime(r.checkOut) }}</ng-container>
+        </ng-container>
+        <ng-template #notYet><span class="dot out"></span> Not checked in yet today</ng-template>
+      </p>
+
+      <div class="clock-actions">
+        <button class="btn btn-accent" type="button" [disabled]="!employee || busy || !!chosenRecord" (click)="record('check-in')">
+          <app-icon name="login"></app-icon> Check in
+        </button>
+        <button
+          class="btn btn-ghost"
+          type="button"
+          [disabled]="!employee || busy || !chosenRecord || !!chosenRecord.checkOut"
+          (click)="record('check-out')"
+        >
+          <app-icon name="logout"></app-icon> Check out
+        </button>
+      </div>
+
+      <!-- role="status" makes screen readers read the result out. -->
+      <div class="alert" [class.alert-ok]="noticeOk" [class.alert-error]="!noticeOk" *ngIf="notice" role="status">
+        <app-icon [name]="noticeOk ? 'check' : 'alert'"></app-icon>
+        <span>{{ notice }}</span>
+      </div>
+    </section>
+
+    <!-- ===== Records of one day ===== -->
+    <section class="card flush records">
+      <div class="card-head">
+        <h2>Check-ins</h2>
+        <div class="day-pick">
+          <button class="btn btn-ghost btn-sm" type="button" *ngIf="day !== today" (click)="pickDay(today)">Today</button>
+          <label class="sr-only" for="attDay">Day to show</label>
+          <input id="attDay" class="input day-input" type="date" [ngModel]="day" (ngModelChange)="pickDay($event)" [max]="today" />
+        </div>
+      </div>
+
+      <div class="alert alert-error" *ngIf="error" role="alert">
+        <app-icon name="alert"></app-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <ul class="rows" *ngIf="loading" aria-hidden="true">
+        <li class="row" *ngFor="let i of [1, 2, 3]"><span class="skeleton sk-avatar"></span><span class="skeleton sk-text"></span></li>
+      </ul>
+
+      <ng-container *ngIf="!loading">
+        <div class="table-scroll" *ngIf="records.length; else noRecords">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Checked in</th>
+                <th>Checked out</th>
+                <th class="right">Hours</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of records">
+                <td>
+                  <a class="person" *ngIf="r.employee as emp; else gone" [routerLink]="['/employees', emp._id]">
+                    <app-avatar [first]="emp.firstName" [last]="emp.lastName" [photo]="emp.photo" [size]="34"></app-avatar>
+                    <span class="person-text">
+                      <span class="person-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                      <span class="person-sub">{{ emp.jobTitle || 'No job title yet' }}</span>
+                    </span>
+                  </a>
+                  <ng-template #gone><span class="muted">Former employee</span></ng-template>
+                </td>
+                <td class="num">{{ clockTime(r.checkIn) }}</td>
+                <td class="num">
+                  <ng-container *ngIf="r.checkOut; else noOut">{{ clockTime(r.checkOut) }}</ng-container>
+                  <ng-template #noOut>
+                    <span class="still-in" *ngIf="day === today; else notRecorded"><span class="dot"></span> Still in</span>
+                    <ng-template #notRecorded><span class="muted">Not recorded</span></ng-template>
+                  </ng-template>
+                </td>
+                <td class="num right">{{ hoursWorked(r.checkIn, r.checkOut) || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #noRecords>
+          <div class="empty small">
+            <div class="empty-icon"><app-icon name="clock" [size]="22"></app-icon></div>
+            <h3>No check-ins on {{ day | date: 'EEEE d MMMM' }}</h3>
+            <p *ngIf="day === today">Pick someone under Record time and press Check in when they arrive.</p>
+            <p *ngIf="day !== today">Nobody was checked in on this day.</p>
+          </div>
+        </ng-template>
+      </ng-container>
+    </section>
+  </div>
+</div>

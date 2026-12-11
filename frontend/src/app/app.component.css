@@ -1,0 +1,63 @@
+/* Top bar: sticky and the same colour as each page's band, so the two read as one dark block. */
+.topbar { position: sticky; top: 0; z-index: 40; background: var(--band); color: var(--band-text); padding: 0 var(--page-x); }
+.topbar-inner { max-width: var(--content-max); margin: 0 auto; height: 72px; display: flex; align-items: center; gap: 24px; }
+
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--band-text); text-decoration: none; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; }
+.brand-mark { width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--text); display: grid; place-items: center; }
+
+.nav { flex: 1; display: flex; justify-content: center; gap: 2px; min-width: 0; }
+.nav-link {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px;
+  color: var(--band-muted); text-decoration: none; font-weight: 500; white-space: nowrap;
+  transition: color 0.18s, background-color 0.18s;
+}
+.nav-link:hover { color: var(--band-text); background: rgba(255, 255, 255, 0.05); }
+.nav-link.active { color: var(--band-text); background: var(--band-raised); }
+.nav-link.active app-icon { color: var(--accent); }
+
+.tools { display: flex; align-items: center; gap: 10px; flex: none; }
+.badge {
+  position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  background: var(--accent); color: var(--text); font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  box-shadow: 0 0 0 2px var(--band);
+}
+
+.user { position: relative; }
+.user-chip {
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 5px; border-radius: 999px;
+  border: 1px solid var(--band-line); background: transparent; color: var(--band-text); cursor: pointer;
+  transition: background-color 0.18s, border-color 0.18s;
+}
+.user-chip:hover, .user-chip[aria-expanded='true'] { background: var(--band-raised); border-color: #4a4a54; }
+.user-name { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.user-chev { color: var(--band-muted); }
+.user-menu { right: 0; top: calc(100% + 8px); }
+.user-menu-head { display: flex; flex-direction: column; padding: 8px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.user-menu-head strong { font-size: 14px; color: var(--text); }
+.user-menu-head span { font-size: 13px; color: var(--text-3); }
+
+main { display: block; outline: none; }
+
+.skip-link {
+  position: fixed; left: 12px; top: -64px; z-index: 100; padding: 10px 14px; border-radius: 10px;
+  background: var(--accent); color: var(--text); font-weight: 600; text-decoration: none; transition: top 0.15s;
+}
+.skip-link:focus { top: 12px; }
+
+/* Narrower screens: the user's name goes first, then the nav labels (icons stay, with tooltips). */
+@media (max-width: 1240px) {
+  .user-name, .user-chev { display: none; }
+  .user-chip { padding: 0 5px; }
+}
+@media (max-width: 1080px) {
+  .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav-link { width: 44px; padding: 0; justify-content: center; }
+}
+/* Phones: the nav moves to its own row under the brand, as icon + small label tabs. */
+@media (max-width: 720px) {
+  .topbar-inner { flex-wrap: wrap; height: auto; padding: 10px 0 8px; row-gap: 8px; }
+  .tools { margin-left: auto; }
+  .nav { order: 3; flex-basis: 100%; justify-content: space-between; }
+  .nav-link { flex: 1; width: auto; height: 52px; flex-direction: column; gap: 3px; padding: 0; border-radius: 14px; font-size: 11px; }
+  .nav-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}

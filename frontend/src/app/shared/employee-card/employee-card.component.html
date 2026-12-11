@@ -1,0 +1,41 @@
+<!-- Whatever the parent puts between <app-employee-card> and </app-employee-card> goes here. -->
+<ng-content></ng-content>
+
+<app-avatar [first]="person.firstName" [last]="person.lastName" [photo]="person.photo" [size]="72"></app-avatar>
+
+<h2 class="name">
+  <!-- On the grid this link stretches over the whole card (.stretch in the CSS),
+       so a click anywhere on the card opens the profile. -->
+  <a *ngIf="isLinked; else plainName" class="stretch" [routerLink]="['/employees', person._id]">
+    {{ person.firstName }} {{ person.lastName }}
+  </a>
+  <ng-template #plainName>{{ person.firstName }} {{ person.lastName }}</ng-template>
+</h2>
+<p class="role">{{ person.jobTitle || 'No job title yet' }}</p>
+
+<!-- [ngClass] adds a class built from the status: pill-active, pill-on-leave or pill-left. -->
+<span class="pill" [ngClass]="'pill-' + person.status">{{ statusLabels[person.status] }}</span>
+
+<div class="contact">
+  <a [href]="'mailto:' + person.email" [title]="person.email">
+    <app-icon name="mail" [size]="16"></app-icon><span>{{ person.email }}</span>
+  </a>
+  <a *ngIf="person.phone; else noPhone" [href]="'tel:' + person.phone">
+    <app-icon name="phone" [size]="16"></app-icon><span>{{ person.phone }}</span>
+  </a>
+  <ng-template #noPhone>
+    <span class="no-phone"><app-icon name="phone" [size]="16"></app-icon><span>No phone number</span></span>
+  </ng-template>
+</div>
+
+<dl class="facts">
+  <div>
+    <dt>Department</dt>
+    <dd>{{ person.department?.name || 'Unassigned' }}</dd>
+  </div>
+  <div>
+    <dt>Date of joining</dt>
+    <!-- 'UTC' because joining dates are calendar days stored at midnight UTC. -->
+    <dd class="num">{{ person.hireDate ? (person.hireDate | date: 'd MMM, y' : 'UTC') : '—' }}</dd>
+  </div>
+</dl>

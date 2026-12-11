@@ -1,0 +1,199 @@
+<!-- ===== Dark band: greeting, actions and today's numbers ===== -->
+<section class="band">
+  <div class="band-inner">
+    <div class="page-head">
+      <div>
+        <h1>{{ greeting }}, {{ firstName }}</h1>
+        <!-- The date pipe formats a date: 'EEEE, d MMMM' gives "Friday, 11 December". -->
+        <p class="sub">{{ now | date: 'EEEE, d MMMM' }}</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-ghost" routerLink="/attendance"><app-icon name="clock"></app-icon> Record attendance</a>
+        <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> Add employee</a>
+      </div>
+    </div>
+
+    <!-- Each number links to the page with the details. "; else" shows grey placeholders until the data arrives. -->
+    <div class="stats" *ngIf="stats; else statsLoading">
+      <a class="stat" routerLink="/employees">
+        <span class="stat-value num">{{ stats.total }}</span>
+        <span class="stat-label">People</span>
+      </a>
+      <a class="stat" routerLink="/employees" [queryParams]="{ status: 'active' }">
+        <span class="stat-value num">{{ stats.active }}</span>
+        <span class="stat-label">Active</span>
+      </a>
+      <a class="stat" routerLink="/attendance">
+        <span class="stat-value num">{{ stats.presentToday }}<small>/{{ stats.active }}</small></span>
+        <span class="stat-label">Checked in today</span>
+      </a>
+      <a class="stat" routerLink="/leaves" [queryParams]="{ status: 'approved' }">
+        <span class="stat-value num">{{ stats.onLeaveToday }}</span>
+        <span class="stat-label">On leave today</span>
+      </a>
+      <a class="stat" routerLink="/leaves" [queryParams]="{ status: 'pending' }">
+        <span class="stat-value num">{{ stats.pendingLeaves }}</span>
+        <span class="stat-label">Requests waiting</span>
+      </a>
+      <a class="stat" routerLink="/employees" [queryParams]="{ sort: 'newest' }">
+        <span class="stat-value num">{{ stats.newHires }}</span>
+        <span class="stat-label">Joined in 30 days</span>
+      </a>
+    </div>
+    <ng-template #statsLoading>
+      <div class="stats" aria-hidden="true">
+        <div class="stat" *ngFor="let i of [1, 2, 3, 4, 5, 6]">
+          <span class="skeleton dark sk-value"></span>
+          <span class="skeleton dark sk-label"></span>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</section>
+
+<!-- ===== Cards (the first row overlaps the band) ===== -->
+<div class="page">
+  <div class="page-inner">
+    <div class="alert alert-error" *ngIf="error" role="alert">
+      <app-icon name="alert"></app-icon>
+      <span>{{ error }} <button class="link-btn" type="button" (click)="load()">Try again</button></span>
+    </div>
+
+    <div class="grid">
+      <!-- Leave requests waiting for a decision -->
+      <section class="card flush">
+        <div class="card-head">
+          <h2>Waiting for you</h2>
+          <a class="card-link" routerLink="/leaves" [queryParams]="{ status: 'pending' }">
+            All requests <app-icon name="arrow-right" [size]="15"></app-icon>
+          </a>
+        </div>
+
+        <ul class="rows" *ngIf="loading">
+          <li class="row" *ngFor="let p of placeholders" aria-hidden="true">
+            <span class="skeleton sk-avatar"></span><span class="skeleton sk-text"></span>
+          </li>
+        </ul>
+
+        <ng-container *ngIf="!loading">
+          <ul class="rows" *ngIf="pending.length; else allClear">
+            <!-- .slice(0, 5): at most five here; the rest are on the Leaves page. -->
+            <li class="row" *ngFor="let leave of pending.slice(0, 5)">
+              <a class="person" *ngIf="leave.employee as emp" [routerLink]="['/employees', emp._id]">
+                <app-avatar [first]="emp.firstName" [last]="emp.lastName" [photo]="emp.photo" [size]="40"></app-avatar>
+                <span class="person-text">
+                  <span class="person-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                  <span class="person-sub">
+                    {{ typeLabels[leave.type] }} · {{ dateRange(leave.startDate, leave.endDate) }} · {{ dayCount(leave.startDate, leave.endDate) }}
+                  </span>
+                </span>
+              </a>
+              <div class="row-actions">
+                <button class="btn btn-ghost btn-sm" type="button" [disabled]="busyId === leave._id" (click)="review(leave, 'rejected')">
+                  Decline
+                </button>
+                <button class="btn btn-ok btn-sm" type="button" [disabled]="busyId === leave._id" (click)="review(leave, 'approved')">
+                  <app-icon name="check" [size]="15"></app-icon> Approve
+                </button>
+              </div>
+            </li>
+          </ul>
+          <ng-template #allClear>
+            <div class="empty small">
+              <div class="empty-icon"><app-icon name="check" [size]="22"></app-icon></div>
+              <h3>You're all caught up</h3>
+              <p>New leave requests show up here, ready to approve or decline.</p>
+            </div>
+          </ng-template>
+        </ng-container>
+      </section>
+
+      <!-- Who checked in today -->
+      <section class="card flush">
+        <div class="card-head">
+          <h2>Today</h2>
+          <a class="card-link" routerLink="/attendance">Record time <app-icon name="arrow-right" [size]="15"></app-icon></a>
+        </div>
+
+        <ul class="rows" *ngIf="loading">
+          <li class="row" *ngFor="let p of placeholders" aria-hidden="true">
+            <span class="skeleton sk-avatar"></span><span class="skeleton sk-text"></span>
+          </li>
+        </ul>
+
+        <ng-container *ngIf="!loading">
+          <ul class="rows" *ngIf="today.length; else nobodyYet">
+            <li class="row" *ngFor="let record of today">
+              <a class="person" *ngIf="record.employee as emp" [routerLink]="['/employees', emp._id]">
+                <app-avatar [first]="emp.firstName" [last]="emp.lastName" [photo]="emp.photo" [size]="36"></app-avatar>
+                <span class="person-text">
+                  <span class="person-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                  <span class="person-sub">{{ emp.jobTitle }}</span>
+                </span>
+              </a>
+              <span class="times num">
+                <span class="dot" [class.out]="record.checkOut"></span>
+                {{ record.checkIn | date: 'HH:mm' }}
+                <ng-container *ngIf="record.checkOut"> – {{ record.checkOut | date: 'HH:mm' }}</ng-container>
+              </span>
+            </li>
+          </ul>
+          <ng-template #nobodyYet>
+            <div class="empty small">
+              <div class="empty-icon"><app-icon name="clock" [size]="22"></app-icon></div>
+              <h3>No check-ins yet</h3>
+              <p>Record arrivals on the Attendance page and they appear here.</p>
+            </div>
+          </ng-template>
+        </ng-container>
+      </section>
+
+      <!-- People per department, as bars -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Headcount by department</h2>
+          <a class="card-link" routerLink="/departments">Departments <app-icon name="arrow-right" [size]="15"></app-icon></a>
+        </div>
+        <ul class="bars" *ngIf="departments.length; else noDepartments">
+          <li *ngFor="let d of departments">
+            <!-- Opens the employee list filtered to this department. -->
+            <a [routerLink]="['/employees']" [queryParams]="{ department: d._id }">
+              <span class="bar-name">{{ d.name }}</span>
+              <span class="bar-track">
+                <!-- [style.width.%] sets the CSS width as a percentage. -->
+                <span class="bar-fill" [style.width.%]="(d.headcount / maxHeadcount) * 100"></span>
+              </span>
+              <span class="bar-count num">{{ d.headcount }}</span>
+            </a>
+          </li>
+        </ul>
+        <ng-template #noDepartments>
+          <p class="muted" *ngIf="!loading">No departments yet. <a routerLink="/departments">Create the first one</a>.</p>
+        </ng-template>
+      </section>
+
+      <!-- The most recent hires -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Newest people</h2>
+          <a class="card-link" routerLink="/employees">Everyone <app-icon name="arrow-right" [size]="15"></app-icon></a>
+        </div>
+        <ul class="rows plain" *ngIf="newest.length; else noPeople">
+          <li class="row" *ngFor="let e of newest">
+            <a class="person" [routerLink]="['/employees', e._id]">
+              <app-avatar [first]="e.firstName" [last]="e.lastName" [photo]="e.photo" [size]="36"></app-avatar>
+              <span class="person-text">
+                <span class="person-name">{{ e.firstName }} {{ e.lastName }}</span>
+                <span class="person-sub">{{ e.jobTitle || 'No job title yet' }}</span>
+              </span>
+            </a>
+            <span class="muted num joined">{{ e.hireDate | date: 'd MMM y' : 'UTC' }}</span>
+          </li>
+        </ul>
+        <ng-template #noPeople>
+          <p class="muted" *ngIf="!loading">No employees yet. <a routerLink="/employees/new">Add the first one</a>.</p>
+        </ng-template>
+      </section>
+    </div>
+  </div>
+</div>

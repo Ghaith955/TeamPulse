@@ -1,0 +1,149 @@
+<!-- ===== Dark band: title and status chips ===== -->
+<section class="band">
+  <div class="band-inner">
+    <div class="page-head">
+      <div>
+        <h1>Leaves</h1>
+        <p class="sub">{{ summary }}</p>
+      </div>
+      <button class="btn btn-accent" type="button" *ngIf="!showForm" (click)="openForm()"><app-icon name="plus"></app-icon> New request</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filter by status">
+        <!-- One chip per status, with how many requests it holds. The selected chip is lavender. -->
+        <button
+          *ngFor="let tab of tabs"
+          type="button"
+          class="chip"
+          [class.active]="filter === tab.value"
+          [attr.aria-pressed]="filter === tab.value"
+          (click)="setTab(tab.value)"
+        >
+          {{ tab.label }} <span class="count num">{{ counts[tab.key] }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <div class="page-inner">
+    <div class="alert alert-error" *ngIf="error" role="alert">
+      <app-icon name="alert"></app-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- ===== New request form ===== -->
+    <form class="card panel" *ngIf="showForm" #f="ngForm" (ngSubmit)="submit(f)" novalidate>
+      <h2>New leave request</h2>
+      <p class="muted panel-sub">It starts as pending. Approve or decline it from the list below.</p>
+      <div class="alert alert-error" *ngIf="formError" role="alert">
+        <app-icon name="alert"></app-icon>
+        <span>{{ formError }}</span>
+      </div>
+
+      <div class="leave-form">
+        <div class="field">
+          <label for="lvEmployee">Employee *</label>
+          <select id="lvEmployee" class="input" name="employee" [(ngModel)]="form.employee" required>
+            <option value="" disabled>Choose someone</option>
+            <option *ngFor="let p of people" [value]="p._id">{{ p.firstName }} {{ p.lastName }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lvType">Type</label>
+          <select id="lvType" class="input" name="type" [(ngModel)]="form.type">
+            <option *ngFor="let t of types" [value]="t.value">{{ t.label }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lvStart">From *</label>
+          <input id="lvStart" class="input" type="date" name="startDate" [(ngModel)]="form.startDate" required />
+        </div>
+        <div class="field">
+          <label for="lvEnd">To *</label>
+          <!-- [min] stops the date picker from offering days before the start date. -->
+          <input id="lvEnd" class="input" type="date" name="endDate" [(ngModel)]="form.endDate" [min]="form.startDate" required />
+        </div>
+        <div class="field reason-field">
+          <label for="lvReason">Reason</label>
+          <input id="lvReason" class="input" name="reason" [(ngModel)]="form.reason" maxlength="300" placeholder="Optional, e.g. family trip" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <span class="muted days num" *ngIf="form.startDate && form.endDate && form.endDate >= form.startDate">
+          {{ dayCount(form.startDate, form.endDate) }}
+        </span>
+        <button class="btn btn-ghost" type="button" (click)="showForm = false">Cancel</button>
+        <button class="btn btn-accent" type="submit" [disabled]="saving">{{ saving ? 'Adding…' : 'Add request' }}</button>
+      </div>
+    </form>
+
+    <!-- ===== The requests ===== -->
+    <section class="card list-card">
+      <ul class="leave-list" *ngIf="loading" aria-hidden="true">
+        <li class="leave" *ngFor="let i of [1, 2, 3]">
+          <span class="skeleton sk-avatar"></span>
+          <span class="skeleton sk-text"></span>
+        </li>
+      </ul>
+
+      <ng-container *ngIf="!loading">
+        <ul class="leave-list" *ngIf="visible.length; else emptyTpl">
+          <li class="leave" *ngFor="let l of visible">
+            <a class="person who" *ngIf="l.employee as emp; else gone" [routerLink]="['/employees', emp._id]">
+              <app-avatar [first]="emp.firstName" [last]="emp.lastName" [photo]="emp.photo" [size]="40"></app-avatar>
+              <span class="person-text">
+                <span class="person-name">{{ emp.firstName }} {{ emp.lastName }}</span>
+                <span class="person-sub">{{ emp.jobTitle || 'No job title yet' }}</span>
+              </span>
+            </a>
+            <ng-template #gone><span class="who muted">Former employee</span></ng-template>
+
+            <div class="when">
+              <span class="tag">{{ typeLabels[l.type] }}</span>
+              <span class="dates num">{{ dateRange(l.startDate, l.endDate) }} · {{ dayCount(l.startDate, l.endDate) }}</span>
+            </div>
+
+            <p class="reason" [title]="l.reason || ''">{{ l.reason || 'No reason given' }}</p>
+
+            <span class="pill status" [ngClass]="'pill-' + l.status">{{ statusLabels[l.status] }}</span>
+
+            <div class="actions">
+              <ng-container *ngIf="confirmDelete !== l._id; else confirmTpl">
+                <!-- Decisions only make sense while the request is pending. -->
+                <ng-container *ngIf="l.status === 'pending'">
+                  <button class="btn btn-ghost btn-sm" type="button" [disabled]="busyId === l._id" (click)="review(l, 'rejected')">Decline</button>
+                  <button class="btn btn-ok btn-sm" type="button" [disabled]="busyId === l._id" (click)="review(l, 'approved')">
+                    <app-icon name="check" [size]="15"></app-icon> Approve
+                  </button>
+                </ng-container>
+                <button class="icon-action danger" type="button" (click)="confirmDelete = l._id" aria-label="Delete this request" title="Delete">
+                  <app-icon name="trash" [size]="17"></app-icon>
+                </button>
+              </ng-container>
+              <ng-template #confirmTpl>
+                <span class="confirm-text">Delete this request?</span>
+                <button class="btn btn-ghost btn-sm" type="button" (click)="confirmDelete = null">Cancel</button>
+                <button class="btn btn-danger btn-sm" type="button" [disabled]="busyId === l._id" (click)="remove(l)">Delete</button>
+              </ng-template>
+            </div>
+          </li>
+        </ul>
+
+        <ng-template #emptyTpl>
+          <div class="empty">
+            <div class="empty-icon"><app-icon name="calendar" [size]="24"></app-icon></div>
+            <h3>{{ emptyText.title }}</h3>
+            <p>{{ emptyText.text }}</p>
+            <button class="btn btn-accent" type="button" *ngIf="!showForm && !filter" (click)="openForm()">
+              <app-icon name="plus"></app-icon> New request
+            </button>
+          </div>
+        </ng-template>
+      </ng-container>
+    </section>
+  </div>
+</div>

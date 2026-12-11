@@ -1,0 +1,189 @@
+<!-- ===== Dark band: who this is, and the actions ===== -->
+<section class="band">
+  <div class="band-inner">
+    <a class="back-link" routerLink="/employees"><app-icon name="arrow-left" [size]="16"></app-icon> All employees</a>
+
+    <!-- "data as d": a short local name for the loaded profile. -->
+    <div class="page-head" *ngIf="data as d">
+      <div class="who">
+        <app-avatar [first]="d.employee.firstName" [last]="d.employee.lastName" [photo]="d.employee.photo" [size]="76"></app-avatar>
+        <div>
+          <h1>{{ d.employee.firstName }} {{ d.employee.lastName }}</h1>
+          <p class="sub">
+            {{ d.employee.jobTitle || 'No job title yet' }}<ng-container *ngIf="d.employee.department"> · {{ d.employee.department.name }}</ng-container>
+          </p>
+        </div>
+        <span class="pill" [ngClass]="'pill-' + d.employee.status">{{ statusLabels[d.employee.status] }}</span>
+      </div>
+
+      <div class="head-actions">
+        <ng-container *ngIf="!confirming; else confirmTpl">
+          <button class="btn btn-ghost" type="button" (click)="confirming = true"><app-icon name="trash"></app-icon> Delete</button>
+          <a class="btn btn-accent" [routerLink]="['/employees', d.employee._id, 'edit']"><app-icon name="edit"></app-icon> Edit details</a>
+        </ng-container>
+        <!-- Asked once more before deleting, because it can't be undone. -->
+        <ng-template #confirmTpl>
+          <div class="confirm">
+            <span>Delete {{ d.employee.firstName }} with their leave and attendance records?</span>
+            <button class="btn btn-ghost btn-sm" type="button" (click)="confirming = false">Keep</button>
+            <button class="btn btn-danger btn-sm" type="button" [disabled]="deleting" (click)="remove()">Delete</button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Placeholder while loading -->
+    <div class="page-head" *ngIf="loading && !data" aria-hidden="true">
+      <div class="who">
+        <span class="skeleton dark sk-avatar"></span>
+        <div>
+          <span class="skeleton dark sk-title"></span>
+          <span class="skeleton dark sk-sub"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Details (the first row overlaps the band) ===== -->
+<div class="page">
+  <div class="page-inner">
+    <!-- Could not load the profile at all -->
+    <div class="card empty" *ngIf="error && !data">
+      <div class="empty-icon"><app-icon name="user" [size]="24"></app-icon></div>
+      <h3>This profile can't be shown</h3>
+      <p>{{ error }}</p>
+      <a class="btn btn-ghost" routerLink="/employees">Back to employees</a>
+    </div>
+
+    <!-- Loaded, but an action (delete) failed -->
+    <div class="alert alert-error" *ngIf="error && data" role="alert">
+      <app-icon name="alert"></app-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <ng-container *ngIf="data as d">
+      <div class="info-grid">
+        <section class="card">
+          <h2 class="card-title">Contact</h2>
+          <dl class="facts">
+            <div>
+              <dt><app-icon name="mail" [size]="16"></app-icon> Email</dt>
+              <dd><a [href]="'mailto:' + d.employee.email">{{ d.employee.email }}</a></dd>
+            </div>
+            <div>
+              <dt><app-icon name="phone" [size]="16"></app-icon> Phone</dt>
+              <dd>
+                <a *ngIf="d.employee.phone; else none" [href]="'tel:' + d.employee.phone">{{ d.employee.phone }}</a>
+              </dd>
+            </div>
+            <div>
+              <dt><app-icon name="map-pin" [size]="16"></app-icon> Address</dt>
+              <dd>{{ d.employee.address || '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Job</h2>
+          <dl class="facts">
+            <div>
+              <dt><app-icon name="building" [size]="16"></app-icon> Department</dt>
+              <dd>{{ d.employee.department?.name || 'Unassigned' }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="file" [size]="16"></app-icon> Contract</dt>
+              <dd>{{ contractLabels[d.employee.contractType] }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="calendar" [size]="16"></app-icon> Joined</dt>
+              <dd>
+                {{ d.employee.hireDate | date: 'd MMM y' : 'UTC' }}
+                <span class="muted">· {{ since(d.employee.hireDate) }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt><app-icon name="wallet" [size]="16"></app-icon> Salary</dt>
+              <!-- The number pipe adds thousands separators: 3200 -> 3,200 -->
+              <dd class="num">{{ d.employee.salary != null ? (d.employee.salary | number) : '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Personal</h2>
+          <dl class="facts">
+            <div>
+              <dt><app-icon name="gift" [size]="16"></app-icon> Birthday</dt>
+              <dd>{{ d.employee.birthDate ? (d.employee.birthDate | date: 'd MMMM y' : 'UTC') : '—' }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="user" [size]="16"></app-icon> Gender</dt>
+              <dd>{{ d.employee.gender ? genderLabels[d.employee.gender] : '—' }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+
+      <div class="history-grid">
+        <section class="card flush">
+          <div class="card-head">
+            <h2>Leave history</h2>
+            <a class="card-link" routerLink="/leaves">All leave <app-icon name="arrow-right" [size]="15"></app-icon></a>
+          </div>
+          <ul class="rows" *ngIf="d.leaves.length; else noLeaves">
+            <li class="row" *ngFor="let l of d.leaves">
+              <div class="row-main">
+                <span class="row-title">{{ leaveTypeLabels[l.type] }}</span>
+                <span class="row-sub num">{{ dateRange(l.startDate, l.endDate) }} · {{ dayCount(l.startDate, l.endDate) }}</span>
+              </div>
+              <span class="pill" [ngClass]="'pill-' + l.status">{{ leaveStatusLabels[l.status] }}</span>
+            </li>
+          </ul>
+          <ng-template #noLeaves>
+            <div class="empty small">
+              <h3>No leave requests yet</h3>
+              <p>Requests for {{ d.employee.firstName }} will be listed here.</p>
+            </div>
+          </ng-template>
+        </section>
+
+        <section class="card flush">
+          <div class="card-head">
+            <h2>Recent attendance</h2>
+            <a class="card-link" routerLink="/attendance">Record time <app-icon name="arrow-right" [size]="15"></app-icon></a>
+          </div>
+          <div class="table-scroll" *ngIf="d.attendance.length; else noAttendance">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>In</th>
+                  <th>Out</th>
+                  <th class="right">Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let a of d.attendance">
+                  <!-- a.date is "YYYY-MM-DD"; the date pipe reads that as a local day. -->
+                  <td>{{ a.date | date: 'EEE d MMM' }}</td>
+                  <td class="num">{{ clockTime(a.checkIn) }}</td>
+                  <td class="num">{{ a.checkOut ? clockTime(a.checkOut) : '—' }}</td>
+                  <td class="num right">{{ hoursWorked(a.checkIn, a.checkOut) || '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ng-template #noAttendance>
+            <div class="empty small">
+              <h3>No attendance recorded</h3>
+              <p>Check-ins for {{ d.employee.firstName }} will be listed here.</p>
+            </div>
+          </ng-template>
+        </section>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<ng-template #none>—</ng-template>

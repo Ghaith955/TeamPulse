@@ -1,0 +1,40 @@
+/* ----- New request form ----- */
+.panel-sub { margin: 2px 0 16px; font-size: 13.5px; }
+.leave-form { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 16px; }
+.reason-field { grid-column: 1 / -1; }
+.form-actions { align-items: center; margin-top: 18px; }
+.days { margin-right: auto; font-size: 13.5px; }
+
+/* ----- List of requests ----- */
+.list-card { padding: 0; }
+.leave-list { list-style: none; margin: 0; padding: 0; }
+.leave {
+  display: grid; align-items: center; gap: 18px; padding: 14px 20px;
+  grid-template-columns: minmax(180px, 1.2fr) minmax(200px, 1.2fr) minmax(0, 1fr) auto minmax(250px, auto);
+  grid-template-areas: 'who when reason status actions';
+}
+.leave + .leave { border-top: 1px solid var(--line); }
+.who { grid-area: who; }
+.when { grid-area: when; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dates { font-size: 13.5px; color: var(--text-2); }
+.reason { grid-area: reason; font-size: 13.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status { grid-area: status; }
+.actions { grid-area: actions; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+.sk-avatar { width: 40px; height: 40px; border-radius: 50%; }
+.sk-text { grid-column: 2 / -1; height: 14px; max-width: 320px; }
+.leave-list[aria-hidden] .leave { grid-template-areas: none; grid-template-columns: 40px 1fr; }
+
+/* Narrower screens: stack each request into a small block. */
+@media (max-width: 1100px) {
+  .leave {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'who status' 'when when' 'reason reason' 'actions actions';
+    gap: 10px 16px;
+  }
+  .actions { justify-content: flex-start; flex-wrap: wrap; }
+  .leave-form { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .leave-form { grid-template-columns: minmax(0, 1fr); }
+}

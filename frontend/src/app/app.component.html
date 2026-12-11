@@ -1,0 +1,68 @@
+<!-- Hidden until a keyboard user tabs to it; jumps straight to the page content. -->
+<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
+
+<!-- *ngIf: the top bar only exists while someone is signed in.
+     "as user" keeps auth.user in a local variable named `user` for this block. -->
+<header class="topbar" *ngIf="auth.user as user">
+  <div class="topbar-inner">
+    <!-- routerLink changes page inside the app, without reloading the browser tab. -->
+    <a class="brand" routerLink="/dashboard" aria-label="TeamPulse, go to the dashboard">
+      <span class="brand-mark"><app-icon name="pulse" [size]="18"></app-icon></span>
+      <span class="brand-name">TeamPulse</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <!-- *ngFor repeats this link for every item of `nav` in app.component.ts.
+           routerLinkActive adds the "active" class while that page (or a page under it) is open. -->
+      <a *ngFor="let item of nav" class="nav-link" [routerLink]="item.path" routerLinkActive="active" [title]="item.label">
+        <app-icon [name]="item.icon" [size]="17"></app-icon>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="tools">
+      <!-- [queryParams] adds ?focus=search: the employee list then puts the cursor in its search box. -->
+      <a class="icon-btn" routerLink="/employees" [queryParams]="{ focus: 'search' }" aria-label="Search employees" title="Search employees">
+        <app-icon name="search"></app-icon>
+      </a>
+
+      <!-- The bell opens the leave requests waiting for review; the badge shows how many. -->
+      <a
+        class="icon-btn"
+        routerLink="/leaves"
+        [queryParams]="{ status: 'pending' }"
+        [attr.aria-label]="badge.count ? badge.count + ' leave requests waiting' : 'Leave requests'"
+        title="Leave requests"
+      >
+        <app-icon name="bell"></app-icon>
+        <span class="badge num" *ngIf="badge.count">{{ badge.count }}</span>
+      </a>
+
+      <div class="user">
+        <!-- (click) calls toggleMenu() in the component; $event is the browser's click event. -->
+        <button class="user-chip" type="button" (click)="toggleMenu($event)" [attr.aria-expanded]="menuOpen">
+          <app-avatar [first]="namePart(user.name, 0)" [last]="namePart(user.name, 1)" [size]="32"></app-avatar>
+          <span class="user-name">{{ user.name }}</span>
+          <app-icon class="user-chev" name="chevron-down" [size]="16"></app-icon>
+        </button>
+
+        <!-- Clicks inside the menu must not reach the document listener that closes it. -->
+        <div class="menu user-menu" *ngIf="menuOpen" (click)="$event.stopPropagation()">
+          <div class="user-menu-head">
+            <strong>{{ user.name }}</strong>
+            <span>{{ user.email }}</span>
+          </div>
+          <button type="button" (click)="signOut()">
+            <app-icon name="logout"></app-icon>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- The current page is drawn here; which one depends on the URL (app-routing.module.ts). -->
+<main id="main" tabindex="-1">
+  <router-outlet></router-outlet>
+</main>
