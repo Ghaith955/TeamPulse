@@ -6,6 +6,7 @@ import { localDay } from '../../core/dates';
 import { CONTRACT_LABELS, STATUS_LABELS } from '../../core/labels';
 import { ContractType, Department, Employee, EmployeeDetail, EmployeeStatus } from '../../core/models';
 import { CardPerson } from '../../shared/employee-card/employee-card.component';
+import { t } from '../../core/i18n';
 
 /** The form's fields. Dates are 'YYYY-MM-DD' strings, the format of <input type="date">. */
 interface EmployeeFormModel {
@@ -111,7 +112,7 @@ export class EmployeeFormComponent implements OnInit {
   save(form: NgForm): void {
     if (form.invalid) {
       form.control.markAllAsTouched(); // reveals the message under each field that needs fixing
-      this.error = 'A few fields need attention. They are marked in red.';
+      this.error = t('A few fields need attention. They are marked in red.');
       return;
     }
     this.saving = true;
@@ -150,16 +151,16 @@ export class EmployeeFormComponent implements OnInit {
   }
 
   get title(): string {
-    if (!this.id) return 'New employee';
-    return this.model.firstName ? `Edit ${this.model.firstName} ${this.model.lastName}` : 'Edit employee';
+    if (!this.id) return t('New employee');
+    return this.model.firstName ? t('Edit {name}', { name: `${this.model.firstName} ${this.model.lastName}` }) : t('Edit employee');
   }
 
   /** The preview card, rebuilt from what is typed so far. */
   get preview(): CardPerson {
     const m = this.model;
     return {
-      firstName: m.firstName.trim() || 'First',
-      lastName: m.lastName.trim() || 'Last name',
+      firstName: m.firstName.trim() || t('First'),
+      lastName: m.lastName.trim() || t('Last name'),
       photo: m.photo.trim() || null,
       jobTitle: m.jobTitle.trim(),
       status: m.status,

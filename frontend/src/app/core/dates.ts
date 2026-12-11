@@ -7,7 +7,12 @@
  * - Moments (check-in, check-out). They are shown in the browser's local time.
  */
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { LOCALE, t } from './i18n';
+
+// Short month names in the chosen language (Latin digits everywhere, even in Arabic).
+const MONTHS = Array.from({ length: 12 }, (_, i) =>
+  new Intl.DateTimeFormat(LOCALE === 'ar' ? 'ar-u-nu-latn' : LOCALE, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, i, 1)))
+);
 
 /** A date as YYYY-MM-DD in local time; matches how the backend names attendance days. */
 export function localDay(date = new Date()): string {
@@ -25,7 +30,7 @@ export function daysInclusive(start: string, end: string): number {
 /** "1 day" / "3 days" for a leave request. */
 export function dayCount(start: string, end: string): string {
   const n = daysInclusive(start, end);
-  return n === 1 ? '1 day' : `${n} days`;
+  return t(n === 1 ? '1 day' : '{n} days', { n });
 }
 
 /**
@@ -50,12 +55,12 @@ export function since(dateIso: string): string {
   const now = new Date();
   let months = (now.getFullYear() - from.getUTCFullYear()) * 12 + (now.getMonth() - from.getUTCMonth());
   if (now.getDate() < from.getUTCDate()) months -= 1;
-  if (months < 1) return 'Less than a month';
+  if (months < 1) return t('Less than a month');
   const years = Math.floor(months / 12);
   const rest = months % 12;
   const parts: string[] = [];
-  if (years) parts.push(`${years} ${years === 1 ? 'yr' : 'yrs'}`);
-  if (rest) parts.push(`${rest} ${rest === 1 ? 'mo' : 'mos'}`);
+  if (years) parts.push(t(years === 1 ? '{n} yr' : '{n} yrs', { n: years }));
+  if (rest) parts.push(t(rest === 1 ? '{n} mo' : '{n} mos', { n: rest }));
   return parts.join(' ');
 }
 
@@ -69,5 +74,5 @@ export function clockTime(iso: string): string {
 export function hoursWorked(checkIn: string, checkOut?: string): string {
   if (!checkOut) return '';
   const h = (new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 3600000;
-  return `${h.toFixed(1)} h`;
+  return t('{n} h', { n: h.toFixed(1) });
 }

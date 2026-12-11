@@ -4,6 +4,7 @@ import { Subject, Subscription, debounceTime } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { CONTRACT_LABELS, STATUS_LABELS } from '../../core/labels';
 import { Department, Employee, Page } from '../../core/models';
+import { t } from '../../core/i18n';
 
 type View = 'grid' | 'list';
 type FilterKey = 'status' | 'department' | 'contractType' | 'sort';
@@ -155,17 +156,17 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
 
   /** The line under the title: "9 people in the directory", "2 people match these filters"… */
   get countText(): string {
-    if (!this.result) return 'Loading the directory…';
+    if (!this.result) return t('Loading the directory…');
     const n = this.result.total;
-    const people = n === 1 ? '1 person' : `${n} people`;
-    return this.hasFilters ? `${people} ${n === 1 ? 'matches' : 'match'} these filters` : `${people} in the directory`;
+    if (this.hasFilters) return t(n === 1 ? '1 person matches these filters' : '{n} people match these filters', { n });
+    return t(n === 1 ? '1 person in the directory' : '{n} people in the directory', { n });
   }
 
   /** "1–15 of 23", shown next to the page buttons. */
   get rangeText(): string {
     if (!this.result?.total) return '';
     const from = (this.result.page - 1) * this.limit + 1;
-    return `${from}–${from + this.result.data.length - 1} of ${this.result.total}`;
+    return t('{from}–{to} of {total}', { from, to: from + this.result.data.length - 1, total: this.result.total });
   }
 
   goToPage(page: number): void {

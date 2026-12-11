@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { clockTime, hoursWorked, localDay } from '../../core/dates';
 import { Attendance, Employee, Page } from '../../core/models';
+import { t } from '../../core/i18n';
 
 /**
  * Attendance: HR records when people arrive and leave ("Record time"), and
@@ -101,7 +102,7 @@ export class AttendanceComponent implements OnInit, OnDestroy {
 
   record(action: 'check-in' | 'check-out'): void {
     if (!this.employee) return;
-    const name = this.people.find((p) => p._id === this.employee)?.firstName ?? 'They';
+    const name = this.people.find((p) => p._id === this.employee)?.firstName ?? t('They');
     this.busy = true;
     this.api.post<Attendance>(`/attendance/${action}`, { employee: this.employee }).subscribe({
       next: (rec) => {
@@ -109,8 +110,8 @@ export class AttendanceComponent implements OnInit, OnDestroy {
         this.noticeOk = true;
         this.notice =
           action === 'check-in'
-            ? `${name} checked in at ${clockTime(rec.checkIn)}.`
-            : `${name} checked out at ${clockTime(rec.checkOut ?? new Date().toISOString())}.`;
+            ? t('{name} checked in at {time}.', { name, time: clockTime(rec.checkIn) })
+            : t('{name} checked out at {time}.', { name, time: clockTime(rec.checkOut ?? new Date().toISOString()) });
         this.loadToday();
         if (this.day === localDay()) this.loadDay();
       },

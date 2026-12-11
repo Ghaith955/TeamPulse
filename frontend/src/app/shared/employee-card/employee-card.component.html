@@ -11,10 +11,10 @@
   </a>
   <ng-template #plainName>{{ person.firstName }} {{ person.lastName }}</ng-template>
 </h2>
-<p class="role">{{ person.jobTitle || 'No job title yet' }}</p>
+<p class="role">{{ person.jobTitle || ('No job title yet' | t) }}</p>
 
 <!-- [ngClass] adds a class built from the status: pill-active, pill-on-leave or pill-left. -->
-<span class="pill" [ngClass]="'pill-' + person.status">{{ statusLabels[person.status] }}</span>
+<span class="pill" [ngClass]="'pill-' + person.status">{{ statusLabels[person.status] | t }}</span>
 
 <div class="contact">
   <a [href]="'mailto:' + person.email" [title]="person.email">
@@ -24,17 +24,17 @@
     <app-icon name="phone" [size]="16"></app-icon><span>{{ person.phone }}</span>
   </a>
   <ng-template #noPhone>
-    <span class="no-phone"><app-icon name="phone" [size]="16"></app-icon><span>No phone number</span></span>
+    <span class="no-phone"><app-icon name="phone" [size]="16"></app-icon><span>{{ 'No phone number' | t }}</span></span>
   </ng-template>
 </div>
 
 <dl class="facts">
   <div>
-    <dt>Department</dt>
-    <dd>{{ person.department?.name || 'Unassigned' }}</dd>
+    <dt>{{ 'Department' | t }}</dt>
+    <dd>{{ person.department?.name || ('Unassigned' | t) }}</dd>
   </div>
   <div>
-    <dt>Date of joining</dt>
+    <dt>{{ 'Date of joining' | t }}</dt>
     <!-- 'UTC' because joining dates are calendar days stored at midnight UTC. -->
     <dd class="num">{{ person.hireDate ? (person.hireDate | date: 'd MMM, y' : 'UTC') : '—' }}</dd>
   </div>

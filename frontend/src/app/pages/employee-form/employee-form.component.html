@@ -2,12 +2,12 @@
 <section class="band">
   <div class="band-inner">
     <a class="back-link" [routerLink]="id ? ['/employees', id] : ['/employees']">
-      <app-icon name="arrow-left" [size]="16"></app-icon> {{ id ? 'Back to the profile' : 'All employees' }}
+      <app-icon name="arrow-left" [size]="16"></app-icon> {{ id ? ('Back to the profile' | t) : ('All employees' | t) }}
     </a>
     <div class="page-head">
       <div>
-        <h1>{{ title }}</h1>
-        <p class="sub">Fields marked * are required.</p>
+        <h1>{{ title | t }}</h1>
+        <p class="sub">{{ 'Fields marked * are required.' | t }}</p>
       </div>
     </div>
   </div>
@@ -27,80 +27,80 @@
       <fieldset [disabled]="loading || saving">
         <!-- Basics -->
         <div class="section">
-          <h2>Basics</h2>
+          <h2>{{ 'Basics' | t }}</h2>
           <div class="form-grid">
             <div class="field">
-              <label for="firstName">First name *</label>
+              <label for="firstName">{{ 'First name *' | t }}</label>
               <!-- #firstNameField="ngModel" exposes this input's state (valid, touched) to the message below. -->
               <input id="firstName" class="input" name="firstName" [(ngModel)]="model.firstName" #firstNameField="ngModel" required maxlength="60" autocomplete="off" />
-              <span class="field-error" *ngIf="firstNameField.invalid && firstNameField.touched">Enter a first name.</span>
+              <span class="field-error" *ngIf="firstNameField.invalid && firstNameField.touched">{{ 'Enter a first name.' | t }}</span>
             </div>
             <div class="field">
-              <label for="lastName">Last name *</label>
+              <label for="lastName">{{ 'Last name *' | t }}</label>
               <input id="lastName" class="input" name="lastName" [(ngModel)]="model.lastName" #lastNameField="ngModel" required maxlength="60" autocomplete="off" />
-              <span class="field-error" *ngIf="lastNameField.invalid && lastNameField.touched">Enter a last name.</span>
+              <span class="field-error" *ngIf="lastNameField.invalid && lastNameField.touched">{{ 'Enter a last name.' | t }}</span>
             </div>
             <div class="field">
-              <label for="email">Work email *</label>
+              <label for="email">{{ 'Work email *' | t }}</label>
               <!-- `email` adds Angular's email-format check. -->
               <input id="email" class="input" type="email" name="email" [(ngModel)]="model.email" #emailField="ngModel" required email maxlength="120" autocomplete="off" />
-              <span class="field-error" *ngIf="emailField.invalid && emailField.touched">Enter a valid email address.</span>
+              <span class="field-error" *ngIf="emailField.invalid && emailField.touched">{{ 'Enter a valid email address.' | t }}</span>
             </div>
             <div class="field">
-              <label for="phone">Phone</label>
+              <label for="phone">{{ 'Phone' | t }}</label>
               <input id="phone" class="input" type="tel" name="phone" [(ngModel)]="model.phone" maxlength="30" autocomplete="off" />
             </div>
             <div class="field span-2">
-              <label for="photo">Photo link</label>
-              <input id="photo" class="input" type="url" name="photo" [(ngModel)]="model.photo" #photoField="ngModel" pattern="https?://\S+" maxlength="500" placeholder="https://…" />
-              <span class="field-error" *ngIf="photoField.invalid && photoField.touched">The link must start with http:// or https://</span>
-              <span class="hint" *ngIf="!(photoField.invalid && photoField.touched)">Leave empty to show their initials instead.</span>
+              <label for="photo">{{ 'Photo link' | t }}</label>
+              <input id="photo" class="input" type="url" name="photo" [(ngModel)]="model.photo" #photoField="ngModel" pattern="https?://\S+" maxlength="500" [placeholder]="'https://…' | t" />
+              <span class="field-error" *ngIf="photoField.invalid && photoField.touched">{{ 'The link must start with http:// or https://' | t }}</span>
+              <span class="hint" *ngIf="!(photoField.invalid && photoField.touched)">{{ 'Leave empty to show their initials instead.' | t }}</span>
             </div>
           </div>
         </div>
 
         <!-- Job -->
         <div class="section">
-          <h2>Job</h2>
+          <h2>{{ 'Job' | t }}</h2>
           <div class="form-grid">
             <div class="field">
-              <label for="jobTitle">Job title</label>
+              <label for="jobTitle">{{ 'Job title' | t }}</label>
               <input id="jobTitle" class="input" name="jobTitle" [(ngModel)]="model.jobTitle" maxlength="80" />
             </div>
             <div class="field">
-              <label for="department">Department</label>
+              <label for="department">{{ 'Department' | t }}</label>
               <select id="department" class="input" name="department" [(ngModel)]="model.department">
-                <option value="">No department</option>
+                <option value="">{{ 'No department' | t }}</option>
                 <option *ngFor="let d of departments" [value]="d._id">{{ d.name }}</option>
               </select>
             </div>
             <div class="field">
-              <label for="hireDate">Date of joining *</label>
+              <label for="hireDate">{{ 'Date of joining *' | t }}</label>
               <input id="hireDate" class="input" type="date" name="hireDate" [(ngModel)]="model.hireDate" #hireDateField="ngModel" required />
-              <span class="field-error" *ngIf="hireDateField.invalid && hireDateField.touched">Choose the day they joined.</span>
+              <span class="field-error" *ngIf="hireDateField.invalid && hireDateField.touched">{{ 'Choose the day they joined.' | t }}</span>
             </div>
             <div class="field">
-              <label for="salary">Salary</label>
+              <label for="salary">{{ 'Salary' | t }}</label>
               <input id="salary" class="input num" type="number" name="salary" [(ngModel)]="model.salary" #salaryField="ngModel" min="0" step="1" />
-              <span class="field-error" *ngIf="salaryField.invalid && salaryField.touched">Salary can't be negative.</span>
+              <span class="field-error" *ngIf="salaryField.invalid && salaryField.touched">{{ 'Salary can\'t be negative.' | t }}</span>
             </div>
 
             <!-- Radio buttons shown as pills; the chosen one is lavender. -->
             <div class="field span-2">
-              <span id="contractLabel">Contract</span>
+              <span id="contractLabel">{{ 'Contract' | t }}</span>
               <div class="choice" role="radiogroup" aria-labelledby="contractLabel">
                 <label *ngFor="let c of contracts" [class.on]="model.contractType === c.value">
                   <input type="radio" name="contractType" [value]="c.value" [(ngModel)]="model.contractType" />
-                  {{ c.label }}
+                  {{ c.label | t }}
                 </label>
               </div>
             </div>
             <div class="field span-2">
-              <span id="statusLabel">Status</span>
+              <span id="statusLabel">{{ 'Status' | t }}</span>
               <div class="choice" role="radiogroup" aria-labelledby="statusLabel">
                 <label *ngFor="let s of statuses" [class.on]="model.status === s.value">
                   <input type="radio" name="status" [value]="s.value" [(ngModel)]="model.status" />
-                  {{ s.label }}
+                  {{ s.label | t }}
                 </label>
               </div>
             </div>
@@ -109,23 +109,23 @@
 
         <!-- Personal -->
         <div class="section">
-          <h2>Personal</h2>
+          <h2>{{ 'Personal' | t }}</h2>
           <div class="form-grid">
             <div class="field">
-              <label for="birthDate">Birthday</label>
+              <label for="birthDate">{{ 'Birthday' | t }}</label>
               <input id="birthDate" class="input" type="date" name="birthDate" [(ngModel)]="model.birthDate" />
             </div>
             <div class="field">
-              <label for="gender">Gender</label>
+              <label for="gender">{{ 'Gender' | t }}</label>
               <select id="gender" class="input" name="gender" [(ngModel)]="model.gender">
-                <option value="">Prefer not to say</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="other">Other</option>
+                <option value="">{{ 'Prefer not to say' | t }}</option>
+                <option value="female">{{ 'Female' | t }}</option>
+                <option value="male">{{ 'Male' | t }}</option>
+                <option value="other">{{ 'Other' | t }}</option>
               </select>
             </div>
             <div class="field span-2">
-              <label for="address">Address</label>
+              <label for="address">{{ 'Address' | t }}</label>
               <input id="address" class="input" name="address" [(ngModel)]="model.address" maxlength="200" />
             </div>
           </div>
@@ -133,17 +133,17 @@
       </fieldset>
 
       <div class="form-actions">
-        <a class="btn btn-ghost" [routerLink]="id ? ['/employees', id] : ['/employees']">Cancel</a>
+        <a class="btn btn-ghost" [routerLink]="id ? ['/employees', id] : ['/employees']">{{ 'Cancel' | t }}</a>
         <button class="btn btn-accent" type="submit" [disabled]="loading || saving">
-          {{ saving ? 'Saving…' : id ? 'Save changes' : 'Add employee' }}
+          {{ saving ? ('Saving…' | t) : id ? ('Save changes' | t) : ('Add employee' | t) }}
         </button>
       </div>
     </form>
 
     <!-- Live preview: the same card component the directory uses, fed with what is typed so far. -->
-    <aside class="preview" aria-label="Card preview">
+    <aside class="preview" [attr.aria-label]="'Card preview' | t">
       <app-employee-card [person]="preview" [linked]="false"></app-employee-card>
-      <p class="muted">Card preview: this is how they appear in the employee directory.</p>
+      <p class="muted">{{ 'Card preview: this is how they appear in the employee directory.' | t }}</p>
     </aside>
   </div>
 </div>

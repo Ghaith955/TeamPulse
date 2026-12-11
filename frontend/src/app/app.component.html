@@ -1,28 +1,28 @@
 <!-- Hidden until a keyboard user tabs to it; jumps straight to the page content. -->
-<a class="skip-link" href="#main" (click)="skipToContent($event)">Skip to content</a>
+<a class="skip-link" href="#main" (click)="skipToContent($event)">{{ 'Skip to content' | t }}</a>
 
 <!-- *ngIf: the top bar only exists while someone is signed in.
      "as user" keeps auth.user in a local variable named `user` for this block. -->
 <header class="topbar" *ngIf="auth.user as user">
   <div class="topbar-inner">
     <!-- routerLink changes page inside the app, without reloading the browser tab. -->
-    <a class="brand" routerLink="/dashboard" aria-label="TeamPulse, go to the dashboard">
+    <a class="brand" routerLink="/dashboard" [attr.aria-label]="'TeamPulse, go to the dashboard' | t">
       <span class="brand-mark"><app-icon name="pulse" [size]="18"></app-icon></span>
-      <span class="brand-name">TeamPulse</span>
+      <span class="brand-name">{{ 'TeamPulse' | t }}</span>
     </a>
 
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" [attr.aria-label]="'Main' | t">
       <!-- *ngFor repeats this link for every item of `nav` in app.component.ts.
            routerLinkActive adds the "active" class while that page (or a page under it) is open. -->
-      <a *ngFor="let item of nav" class="nav-link" [routerLink]="item.path" routerLinkActive="active" [title]="item.label">
+      <a *ngFor="let item of nav" class="nav-link" [routerLink]="item.path" routerLinkActive="active" [title]="item.label | t">
         <app-icon [name]="item.icon" [size]="17"></app-icon>
-        <span class="nav-label">{{ item.label }}</span>
+        <span class="nav-label">{{ item.label | t }}</span>
       </a>
     </nav>
 
     <div class="tools">
       <!-- [queryParams] adds ?focus=search: the employee list then puts the cursor in its search box. -->
-      <a class="icon-btn" routerLink="/employees" [queryParams]="{ focus: 'search' }" aria-label="Search employees" title="Search employees">
+      <a class="icon-btn" routerLink="/employees" [queryParams]="{ focus: 'search' }" [attr.aria-label]="'Search employees' | t" [title]="'Search employees' | t">
         <app-icon name="search"></app-icon>
       </a>
 
@@ -31,12 +31,14 @@
         class="icon-btn"
         routerLink="/leaves"
         [queryParams]="{ status: 'pending' }"
-        [attr.aria-label]="badge.count ? badge.count + ' leave requests waiting' : 'Leave requests'"
-        title="Leave requests"
+        [attr.aria-label]="badge.count ? ('{n} leave requests waiting' | t: { n: badge.count }) : ('Leave requests' | t)"
+        [title]="'Leave requests' | t"
       >
         <app-icon name="bell"></app-icon>
         <span class="badge num" *ngIf="badge.count">{{ badge.count }}</span>
       </a>
+
+      <app-language-switch></app-language-switch>
 
       <div class="user">
         <!-- (click) calls toggleMenu() in the component; $event is the browser's click event. -->
@@ -54,7 +56,7 @@
           </div>
           <button type="button" (click)="signOut()">
             <app-icon name="logout"></app-icon>
-            Sign out
+            {{ 'Sign out' | t }}
           </button>
         </div>
       </div>

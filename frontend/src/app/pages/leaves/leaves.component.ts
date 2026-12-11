@@ -7,6 +7,7 @@ import { dateRange, dayCount, localDay } from '../../core/dates';
 import { LEAVE_STATUS_LABELS, LEAVE_TYPE_LABELS } from '../../core/labels';
 import { Employee, Leave, LeaveStatus, LeaveType, Page } from '../../core/models';
 import { PendingLeavesService } from '../../core/pending-leaves.service';
+import { t } from '../../core/i18n';
 
 type Tab = LeaveStatus | ''; // '' = all requests
 
@@ -110,22 +111,22 @@ export class LeavesComponent implements OnInit, OnDestroy {
 
   get summary(): string {
     const n = this.counts.pending;
-    if (this.loading) return 'Loading…';
-    if (!n) return 'Nothing waiting for review';
-    return n === 1 ? '1 request waiting for review' : `${n} requests waiting for review`;
+    if (this.loading) return t('Loading…');
+    if (!n) return t('Nothing waiting for review');
+    return t(n === 1 ? '1 request waiting for review' : '{n} requests waiting for review', { n });
   }
 
   /** Title and text of the empty state, depending on the chip. */
   get emptyText(): { title: string; text: string } {
     switch (this.filter) {
       case 'pending':
-        return { title: 'Nothing waiting for review', text: 'New requests stay here until you approve or decline them.' };
+        return { title: t('Nothing waiting for review'), text: t('New requests stay here until you approve or decline them.') };
       case 'approved':
-        return { title: 'No approved leave', text: 'Requests you approve are listed here.' };
+        return { title: t('No approved leave'), text: t('Requests you approve are listed here.') };
       case 'rejected':
-        return { title: 'No declined requests', text: 'Requests you decline are listed here.' };
+        return { title: t('No declined requests'), text: t('Requests you decline are listed here.') };
       default:
-        return { title: 'No leave requests yet', text: 'When someone needs time off, add their request here, then approve or decline it.' };
+        return { title: t('No leave requests yet'), text: t('When someone needs time off, add their request here, then approve or decline it.') };
     }
   }
 
@@ -145,11 +146,11 @@ export class LeavesComponent implements OnInit, OnDestroy {
   submit(f: NgForm): void {
     if (f.invalid) {
       f.control.markAllAsTouched();
-      this.formError = 'Choose an employee, a start date and an end date.';
+      this.formError = t('Choose an employee, a start date and an end date.');
       return;
     }
     if (this.form.endDate < this.form.startDate) {
-      this.formError = 'The end date must be on or after the start date.';
+      this.formError = t('The end date must be on or after the start date.');
       return;
     }
     this.saving = true;

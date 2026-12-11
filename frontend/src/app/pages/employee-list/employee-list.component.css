@@ -1,5 +1,5 @@
 /* ----- Band ----- */
-.search-chip { min-width: 280px; padding-left: 13px; cursor: text; }
+.search-chip { min-width: 280px; padding-inline-start: 13px; cursor: text; }
 .search-chip app-icon { color: var(--band-muted); }
 .search-chip input { flex: 1; }
 .search-chip input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }

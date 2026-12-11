@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { t } from './i18n';
 
 /** Where the Express API runs (see backend/.env PORT). */
 export const API_URL = 'http://localhost:3000/api';
@@ -10,8 +11,14 @@ export const API_URL = 'http://localhost:3000/api';
  * The backend always answers errors as { message: '...' }.
  */
 export function errorMessage(e: any): string {
-  if (e?.status === 0) return 'Can\'t reach the server. Check that the backend is running on port 3000.';
-  return e?.error?.message || 'Something went wrong. Please try again.';
+  if (e?.status === 0) return t('Can\'t reach the server. Check that the backend is running on port 3000.');
+  const message: string = e?.error?.message || 'Something went wrong. Please try again.';
+  // Two server messages carry a value: "That email is already in use", "...Try again in 5 min."
+  const used = message.match(/^That (\w+) is already in use$/);
+  if (used) return t('That {field} is already in use', { field: t(used[1]) });
+  const wait = message.match(/^Too many sign-in attempts\. Try again in (\d+) min\.$/);
+  if (wait) return t('Too many sign-in attempts. Try again in {n} min.', { n: wait[1] });
+  return t(message);
 }
 
 /**

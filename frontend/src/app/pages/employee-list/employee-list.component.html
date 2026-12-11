@@ -3,10 +3,10 @@
   <div class="band-inner">
     <div class="page-head">
       <div>
-        <h1>Employees</h1>
+        <h1>{{ 'Employees' | t }}</h1>
         <p class="sub">{{ countText }}</p>
       </div>
-      <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> Add employee</a>
+      <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> {{ 'Add employee' | t }}</a>
     </div>
 
     <div class="toolbar">
@@ -15,12 +15,12 @@
              hands every change to onType(), which waits for a pause before searching. -->
         <label class="chip search-chip" [class.is-set]="search">
           <app-icon name="search" [size]="16"></app-icon>
-          <span class="sr-only">Search employees</span>
+          <span class="sr-only">{{ 'Search employees' | t }}</span>
           <input
             #searchBox
             type="search"
             autocomplete="off"
-            placeholder="Search name, email or role"
+            [placeholder]="'Search name, email or role' | t"
             [(ngModel)]="searchText"
             (ngModelChange)="onType($event)"
           />
@@ -29,57 +29,57 @@
         <!-- Each filter is a real <select> dressed as a pill. [ngModel] shows the current value,
              (ngModelChange) runs setFilter() with the new one. -->
         <label class="chip" [class.is-set]="sort !== 'newest'">
-          <span class="sr-only">Sort by</span>
+          <span class="sr-only">{{ 'Sort by' | t }}</span>
           <select [ngModel]="sort" (ngModelChange)="setFilter('sort', $event)">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Longest serving</option>
-            <option value="name">Name A–Z</option>
+            <option value="newest">{{ 'Newest first' | t }}</option>
+            <option value="oldest">{{ 'Longest serving' | t }}</option>
+            <option value="name">{{ 'Name A–Z' | t }}</option>
           </select>
           <app-icon class="chev" name="chevron-down" [size]="15"></app-icon>
         </label>
 
         <label class="chip" [class.is-set]="status">
-          <span class="sr-only">Status</span>
+          <span class="sr-only">{{ 'Status' | t }}</span>
           <select [ngModel]="status" (ngModelChange)="setFilter('status', $event)">
-            <option value="">Any status</option>
-            <option value="active">Active</option>
-            <option value="on-leave">On leave</option>
-            <option value="left">Left</option>
+            <option value="">{{ 'Any status' | t }}</option>
+            <option value="active">{{ 'Active' | t }}</option>
+            <option value="on-leave">{{ 'On leave' | t }}</option>
+            <option value="left">{{ 'Left' | t }}</option>
           </select>
           <app-icon class="chev" name="chevron-down" [size]="15"></app-icon>
         </label>
 
         <label class="chip" [class.is-set]="department">
-          <span class="sr-only">Department</span>
+          <span class="sr-only">{{ 'Department' | t }}</span>
           <select [ngModel]="department" (ngModelChange)="setFilter('department', $event)">
-            <option value="">All departments</option>
+            <option value="">{{ 'All departments' | t }}</option>
             <option *ngFor="let d of departments" [value]="d._id">{{ d.name }}</option>
           </select>
           <app-icon class="chev" name="chevron-down" [size]="15"></app-icon>
         </label>
 
         <label class="chip" [class.is-set]="contractType">
-          <span class="sr-only">Contract</span>
+          <span class="sr-only">{{ 'Contract' | t }}</span>
           <select [ngModel]="contractType" (ngModelChange)="setFilter('contractType', $event)">
-            <option value="">Any contract</option>
-            <option value="full-time">Full-time</option>
-            <option value="part-time">Part-time</option>
-            <option value="intern">Intern</option>
+            <option value="">{{ 'Any contract' | t }}</option>
+            <option value="full-time">{{ 'Full-time' | t }}</option>
+            <option value="part-time">{{ 'Part-time' | t }}</option>
+            <option value="intern">{{ 'Intern' | t }}</option>
           </select>
           <app-icon class="chev" name="chevron-down" [size]="15"></app-icon>
         </label>
 
         <button class="chip chip-clear" type="button" *ngIf="hasFilters" (click)="clearFilters()">
-          <app-icon name="x" [size]="15"></app-icon> Clear
+          <app-icon name="x" [size]="15"></app-icon> {{ 'Clear' | t }}
         </button>
       </div>
 
       <!-- Grid / list switch; the active one is lavender. -->
-      <div class="segmented" role="group" aria-label="Layout">
-        <button type="button" [class.active]="view === 'grid'" [attr.aria-pressed]="view === 'grid'" (click)="setView('grid')" aria-label="Grid view" title="Grid view">
+      <div class="segmented" role="group" [attr.aria-label]="'Layout' | t">
+        <button type="button" [class.active]="view === 'grid'" [attr.aria-pressed]="view === 'grid'" (click)="setView('grid')" [attr.aria-label]="'Grid view' | t" [title]="'Grid view' | t">
           <app-icon name="grid" [size]="17"></app-icon>
         </button>
-        <button type="button" [class.active]="view === 'list'" [attr.aria-pressed]="view === 'list'" (click)="setView('list')" aria-label="List view" title="List view">
+        <button type="button" [class.active]="view === 'list'" [attr.aria-pressed]="view === 'list'" (click)="setView('list')" [attr.aria-label]="'List view' | t" [title]="'List view' | t">
           <app-icon name="list" [size]="17"></app-icon>
         </button>
       </div>
@@ -118,15 +118,15 @@
       <div class="card empty" *ngIf="!result.data.length">
         <ng-container *ngIf="hasFilters; else noPeople">
           <div class="empty-icon"><app-icon name="search" [size]="24"></app-icon></div>
-          <h3>No one matches these filters</h3>
-          <p>Try another name or role, or clear the filters to see everyone.</p>
-          <button class="btn btn-ghost" type="button" (click)="clearFilters()">Clear filters</button>
+          <h3>{{ 'No one matches these filters' | t }}</h3>
+          <p>{{ 'Try another name or role, or clear the filters to see everyone.' | t }}</p>
+          <button class="btn btn-ghost" type="button" (click)="clearFilters()">{{ 'Clear filters' | t }}</button>
         </ng-container>
         <ng-template #noPeople>
           <div class="empty-icon"><app-icon name="users" [size]="24"></app-icon></div>
-          <h3>No employees yet</h3>
-          <p>Add your first employee to start tracking their leave and attendance.</p>
-          <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> Add employee</a>
+          <h3>{{ 'No employees yet' | t }}</h3>
+          <p>{{ 'Add your first employee to start tracking their leave and attendance.' | t }}</p>
+          <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> {{ 'Add employee' | t }}</a>
         </ng-template>
       </div>
 
@@ -141,7 +141,7 @@
               type="button"
               (click)="toggleMenu(e._id, $event)"
               [attr.aria-expanded]="openMenu === e._id"
-              [attr.aria-label]="'More actions for ' + e.firstName + ' ' + e.lastName"
+              [attr.aria-label]="'More actions for {name}' | t: { name: e.firstName + ' ' + e.lastName }"
             >
               <app-icon name="more"></app-icon>
             </button>
@@ -149,16 +149,16 @@
             <!-- Clicks inside the menu stop here, so the document listener doesn't close it. -->
             <div class="menu" *ngIf="openMenu === e._id" (click)="$event.stopPropagation()">
               <ng-container *ngIf="confirmDelete !== e._id; else confirmTpl">
-                <a [routerLink]="['/employees', e._id]"><app-icon name="user"></app-icon> View profile</a>
-                <a [routerLink]="['/employees', e._id, 'edit']"><app-icon name="edit"></app-icon> Edit details</a>
-                <button type="button" class="danger" (click)="confirmDelete = e._id"><app-icon name="trash"></app-icon> Delete</button>
+                <a [routerLink]="['/employees', e._id]"><app-icon name="user"></app-icon> {{ 'View profile' | t }}</a>
+                <a [routerLink]="['/employees', e._id, 'edit']"><app-icon name="edit"></app-icon> {{ 'Edit details' | t }}</a>
+                <button type="button" class="danger" (click)="confirmDelete = e._id"><app-icon name="trash"></app-icon> {{ 'Delete' | t }}</button>
               </ng-container>
               <!-- Second step before deleting: say what will happen. -->
               <ng-template #confirmTpl>
-                <p class="menu-confirm">Delete {{ e.firstName }}? Their leave and attendance records are deleted too.</p>
+                <p class="menu-confirm">{{ 'Delete {name}? Their leave and attendance records are deleted too.' | t: { name: e.firstName } }}</p>
                 <div class="menu-confirm-actions">
-                  <button class="btn btn-ghost btn-sm" type="button" (click)="confirmDelete = null">Cancel</button>
-                  <button class="btn btn-danger btn-sm" type="button" [disabled]="deleting" (click)="remove(e)">Delete</button>
+                  <button class="btn btn-ghost btn-sm" type="button" (click)="confirmDelete = null">{{ 'Cancel' | t }}</button>
+                  <button class="btn btn-danger btn-sm" type="button" [disabled]="deleting" (click)="remove(e)">{{ 'Delete' | t }}</button>
                 </div>
               </ng-template>
             </div>
@@ -172,13 +172,13 @@
           <table class="table">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Department</th>
-                <th>Status</th>
-                <th>Contract</th>
-                <th>Joined</th>
-                <th>Contact</th>
-                <th class="right"><span class="sr-only">Actions</span></th>
+                <th>{{ 'Name' | t }}</th>
+                <th>{{ 'Department' | t }}</th>
+                <th>{{ 'Status' | t }}</th>
+                <th>{{ 'Contract' | t }}</th>
+                <th>{{ 'Joined' | t }}</th>
+                <th>{{ 'Contact' | t }}</th>
+                <th class="right"><span class="sr-only">{{ 'Actions' | t }}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -188,33 +188,33 @@
                     <app-avatar [first]="e.firstName" [last]="e.lastName" [photo]="e.photo" [size]="36"></app-avatar>
                     <span class="person-text">
                       <span class="person-name">{{ e.firstName }} {{ e.lastName }}</span>
-                      <span class="person-sub">{{ e.jobTitle || 'No job title yet' }}</span>
+                      <span class="person-sub">{{ e.jobTitle || ('No job title yet' | t) }}</span>
                     </span>
                   </a>
                 </td>
-                <td>{{ e.department?.name || 'Unassigned' }}</td>
-                <td><span class="pill" [ngClass]="'pill-' + e.status">{{ statusLabels[e.status] }}</span></td>
-                <td>{{ contractLabels[e.contractType] }}</td>
+                <td>{{ e.department?.name || ('Unassigned' | t) }}</td>
+                <td><span class="pill" [ngClass]="'pill-' + e.status">{{ statusLabels[e.status] | t }}</span></td>
+                <td>{{ contractLabels[e.contractType] | t }}</td>
                 <td class="num nowrap">{{ e.hireDate | date: 'd MMM, y' : 'UTC' }}</td>
                 <td class="contact-cell">
                   <a [href]="'mailto:' + e.email">{{ e.email }}</a>
-                  <span class="muted">{{ e.phone || 'No phone number' }}</span>
+                  <span class="muted">{{ e.phone || ('No phone number' | t) }}</span>
                 </td>
                 <td class="right">
                   <!-- Stop clicks here from reaching the document listener that cancels the delete. -->
                   <div class="row-actions" (click)="$event.stopPropagation()">
                     <ng-container *ngIf="confirmDelete !== e._id; else rowConfirm">
-                      <a class="icon-action" [routerLink]="['/employees', e._id, 'edit']" [attr.aria-label]="'Edit ' + e.firstName" title="Edit">
+                      <a class="icon-action" [routerLink]="['/employees', e._id, 'edit']" [attr.aria-label]="'Edit {name}' | t: { name: e.firstName }" [title]="'Edit' | t">
                         <app-icon name="edit" [size]="17"></app-icon>
                       </a>
-                      <button class="icon-action danger" type="button" (click)="confirmDelete = e._id" [attr.aria-label]="'Delete ' + e.firstName" title="Delete">
+                      <button class="icon-action danger" type="button" (click)="confirmDelete = e._id" [attr.aria-label]="'Delete {name}' | t: { name: e.firstName }" [title]="'Delete' | t">
                         <app-icon name="trash" [size]="17"></app-icon>
                       </button>
                     </ng-container>
                     <ng-template #rowConfirm>
-                      <span class="confirm-text">Delete {{ e.firstName }}?</span>
-                      <button class="btn btn-ghost btn-sm" type="button" (click)="confirmDelete = null">Cancel</button>
-                      <button class="btn btn-danger btn-sm" type="button" [disabled]="deleting" (click)="remove(e)">Delete</button>
+                      <span class="confirm-text">{{ 'Delete {name}?' | t: { name: e.firstName } }}</span>
+                      <button class="btn btn-ghost btn-sm" type="button" (click)="confirmDelete = null">{{ 'Cancel' | t }}</button>
+                      <button class="btn btn-danger btn-sm" type="button" [disabled]="deleting" (click)="remove(e)">{{ 'Delete' | t }}</button>
                     </ng-template>
                   </div>
                 </td>
@@ -225,15 +225,15 @@
       </div>
 
       <!-- Page buttons, only when there is more than one page. -->
-      <nav class="pager" *ngIf="result.pages > 1" aria-label="Pages">
-        <span class="muted num">Showing {{ rangeText }}</span>
+      <nav class="pager" *ngIf="result.pages > 1" [attr.aria-label]="'Pages' | t">
+        <span class="muted num">{{ 'Showing {range}' | t: { range: rangeText } }}</span>
         <div class="pager-buttons">
           <button class="btn btn-ghost btn-sm" type="button" [disabled]="result.page <= 1 || loading" (click)="goToPage(result.page - 1)">
-            <app-icon name="chevron-left" [size]="16"></app-icon> Previous
+            <app-icon name="chevron-left" [size]="16"></app-icon> {{ 'Previous' | t }}
           </button>
-          <span class="num page-of">Page {{ result.page }} of {{ result.pages }}</span>
+          <span class="num page-of">{{ 'Page {page} of {pages}' | t: { page: result.page, pages: result.pages } }}</span>
           <button class="btn btn-ghost btn-sm" type="button" [disabled]="result.page >= result.pages || loading" (click)="goToPage(result.page + 1)">
-            Next <app-icon name="chevron-right" [size]="16"></app-icon>
+            {{ 'Next' | t }} <app-icon name="chevron-right" [size]="16"></app-icon>
           </button>
         </div>
       </nav>

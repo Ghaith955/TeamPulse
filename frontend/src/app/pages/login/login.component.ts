@@ -3,6 +3,7 @@ import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { errorMessage } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { t } from '../../core/i18n';
 
 /**
  * The sign-in screen. Only the single HR account can sign in (its email and
@@ -32,7 +33,7 @@ export class LoginComponent {
     if (this.loading) return;
     if (form.invalid) {
       form.control.markAllAsTouched(); // shows the red borders on empty fields
-      this.error = 'Enter your email and password.';
+      this.error = t('Enter your email and password.');
       return;
     }
     this.loading = true;

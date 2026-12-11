@@ -17,7 +17,7 @@
 /* Grey block: email and phone. Raised above the stretched link so these links work on their own. */
 .contact {
   position: relative; z-index: 1; align-self: stretch; display: grid; gap: 8px;
-  margin-top: 16px; padding: 12px; border-radius: var(--radius-block); background: var(--surface-soft); text-align: left;
+  margin-top: 16px; padding: 12px; border-radius: var(--radius-block); background: var(--surface-soft); text-align: start;
 }
 .contact a, .no-phone { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--text-2); text-decoration: none; }
 .contact a span, .no-phone span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -27,8 +27,8 @@
 /* Lavender block: department and joining date. */
 .facts {
   align-self: stretch; display: grid; gap: 6px; margin: 8px 0 0; padding: 12px;
-  border-radius: var(--radius-block); background: var(--accent-soft); text-align: left;
+  border-radius: var(--radius-block); background: var(--accent-soft); text-align: start;
 }
 .facts div { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
 .facts dt { color: #5f4f8c; white-space: nowrap; }
-.facts dd { margin: 0; font-weight: 650; color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.facts dd { margin: 0; font-weight: 650; color: var(--text); text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

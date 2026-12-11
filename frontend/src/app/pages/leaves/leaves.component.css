@@ -3,7 +3,7 @@
 .leave-form { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 16px; }
 .reason-field { grid-column: 1 / -1; }
 .form-actions { align-items: center; margin-top: 18px; }
-.days { margin-right: auto; font-size: 13.5px; }
+.days { margin-inline-end: auto; font-size: 13.5px; }
 
 /* ----- List of requests ----- */
 .list-card { padding: 0; }

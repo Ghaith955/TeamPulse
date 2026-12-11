@@ -17,7 +17,7 @@
 
 .tools { display: flex; align-items: center; gap: 10px; flex: none; }
 .badge {
-  position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+  position: absolute; top: -4px; inset-inline-end: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
   background: var(--accent); color: var(--text); font-size: 11px; font-weight: 700; display: grid; place-items: center;
   box-shadow: 0 0 0 2px var(--band);
 }
@@ -31,7 +31,7 @@
 .user-chip:hover, .user-chip[aria-expanded='true'] { background: var(--band-raised); border-color: #4a4a54; }
 .user-name { font-weight: 600; font-size: 14px; white-space: nowrap; }
 .user-chev { color: var(--band-muted); }
-.user-menu { right: 0; top: calc(100% + 8px); }
+.user-menu { inset-inline-end: 0; top: calc(100% + 8px); }
 .user-menu-head { display: flex; flex-direction: column; padding: 8px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
 .user-menu-head strong { font-size: 14px; color: var(--text); }
 .user-menu-head span { font-size: 13px; color: var(--text-3); }
@@ -39,7 +39,7 @@
 main { display: block; outline: none; }
 
 .skip-link {
-  position: fixed; left: 12px; top: -64px; z-index: 100; padding: 10px 14px; border-radius: 10px;
+  position: fixed; inset-inline-start: 12px; top: -64px; z-index: 100; padding: 10px 14px; border-radius: 10px;
   background: var(--accent); color: var(--text); font-weight: 600; text-decoration: none; transition: top 0.15s;
 }
 .skip-link:focus { top: 12px; }
@@ -56,7 +56,7 @@ main { display: block; outline: none; }
 /* Phones: the nav moves to its own row under the brand, as icon + small label tabs. */
 @media (max-width: 720px) {
   .topbar-inner { flex-wrap: wrap; height: auto; padding: 10px 0 8px; row-gap: 8px; }
-  .tools { margin-left: auto; }
+  .tools { margin-inline-start: auto; }
   .nav { order: 3; flex-basis: 100%; justify-content: space-between; }
   .nav-link { flex: 1; width: auto; height: 52px; flex-direction: column; gap: 3px; padding: 0; border-radius: 14px; font-size: 11px; }
   .nav-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }

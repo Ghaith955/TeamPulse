@@ -6,8 +6,10 @@
   background: var(--band);
 }
 
+.login-lang { position: absolute; inset-block-start: 16px; inset-inline-end: 16px; z-index: 2; color: var(--band-text, #f4f4f6); }
+
 /* The brand's pulse, drawn across the screen once (stroke-dashoffset animates from hidden to drawn). */
-.pulse-line { position: absolute; left: 0; top: 50%; width: 100%; height: auto; aspect-ratio: 5 / 1; transform: translateY(-50%); pointer-events: none; }
+.pulse-line { position: absolute; inset-inline-start: 0; top: 50%; width: 100%; height: auto; aspect-ratio: 5 / 1; transform: translateY(-50%); pointer-events: none; }
 /* pathLength="1" (in the HTML) makes the whole line 1 unit long, so a dash of 1
    shifted by 1 hides it, and animating the shift to 0 draws it from left to right. */
 .pulse-line path {
@@ -35,9 +37,9 @@ form { display: grid; gap: 16px; }
 .alert { margin-bottom: 0; }
 
 .password { position: relative; }
-.password .input { padding-right: 46px; }
+.password .input { padding-inline-end: 46px; }
 .reveal {
-  position: absolute; right: 4px; top: 4px; width: 34px; height: 34px;
+  position: absolute; inset-inline-end: 4px; top: 4px; width: 34px; height: 34px;
   border: 0; border-radius: 8px; background: none; color: var(--text-3);
   display: grid; place-items: center; cursor: pointer;
 }

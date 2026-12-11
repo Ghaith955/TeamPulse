@@ -6,14 +6,14 @@
 .deps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .dep-card { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 22px; }
 .dep-card.menu-open { z-index: 5; }
-.dep-name { padding-right: 40px; font-size: 19px; font-weight: 650; }
+.dep-name { padding-inline-end: 40px; font-size: 19px; font-weight: 650; }
 .dep-count { margin-top: 2px; color: var(--text-3); }
 .dep-count .num { font-weight: 650; color: var(--text); }
 
 .stack { display: flex; align-items: center; min-height: 34px; }
 .stack app-avatar { box-shadow: 0 0 0 2px var(--surface); }
-.stack app-avatar + app-avatar { margin-left: -8px; }
-.stack .more { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.stack app-avatar + app-avatar { margin-inline-start: -8px; }
+.stack .more { margin-inline-start: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
 .nobody { min-height: 34px; display: flex; align-items: center; font-size: 13.5px; }
 
 .manager {

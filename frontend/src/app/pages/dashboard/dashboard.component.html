@@ -8,8 +8,8 @@
         <p class="sub">{{ now | date: 'EEEE, d MMMM' }}</p>
       </div>
       <div class="head-actions">
-        <a class="btn btn-ghost" routerLink="/attendance"><app-icon name="clock"></app-icon> Record attendance</a>
-        <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> Add employee</a>
+        <a class="btn btn-ghost" routerLink="/attendance"><app-icon name="clock"></app-icon> {{ 'Record attendance' | t }}</a>
+        <a class="btn btn-accent" routerLink="/employees/new"><app-icon name="plus"></app-icon> {{ 'Add employee' | t }}</a>
       </div>
     </div>
 
@@ -17,27 +17,27 @@
     <div class="stats" *ngIf="stats; else statsLoading">
       <a class="stat" routerLink="/employees">
         <span class="stat-value num">{{ stats.total }}</span>
-        <span class="stat-label">People</span>
+        <span class="stat-label">{{ 'People' | t }}</span>
       </a>
       <a class="stat" routerLink="/employees" [queryParams]="{ status: 'active' }">
         <span class="stat-value num">{{ stats.active }}</span>
-        <span class="stat-label">Active</span>
+        <span class="stat-label">{{ 'Active' | t }}</span>
       </a>
       <a class="stat" routerLink="/attendance">
         <span class="stat-value num">{{ stats.presentToday }}<small>/{{ stats.active }}</small></span>
-        <span class="stat-label">Checked in today</span>
+        <span class="stat-label">{{ 'Checked in today' | t }}</span>
       </a>
       <a class="stat" routerLink="/leaves" [queryParams]="{ status: 'approved' }">
         <span class="stat-value num">{{ stats.onLeaveToday }}</span>
-        <span class="stat-label">On leave today</span>
+        <span class="stat-label">{{ 'On leave today' | t }}</span>
       </a>
       <a class="stat" routerLink="/leaves" [queryParams]="{ status: 'pending' }">
         <span class="stat-value num">{{ stats.pendingLeaves }}</span>
-        <span class="stat-label">Requests waiting</span>
+        <span class="stat-label">{{ 'Requests waiting' | t }}</span>
       </a>
       <a class="stat" routerLink="/employees" [queryParams]="{ sort: 'newest' }">
         <span class="stat-value num">{{ stats.newHires }}</span>
-        <span class="stat-label">Joined in 30 days</span>
+        <span class="stat-label">{{ 'Joined in 30 days' | t }}</span>
       </a>
     </div>
     <ng-template #statsLoading>
@@ -56,16 +56,16 @@
   <div class="page-inner">
     <div class="alert alert-error" *ngIf="error" role="alert">
       <app-icon name="alert"></app-icon>
-      <span>{{ error }} <button class="link-btn" type="button" (click)="load()">Try again</button></span>
+      <span>{{ error }} <button class="link-btn" type="button" (click)="load()">{{ 'Try again' | t }}</button></span>
     </div>
 
     <div class="grid">
       <!-- Leave requests waiting for a decision -->
       <section class="card flush">
         <div class="card-head">
-          <h2>Waiting for you</h2>
+          <h2>{{ 'Waiting for you' | t }}</h2>
           <a class="card-link" routerLink="/leaves" [queryParams]="{ status: 'pending' }">
-            All requests <app-icon name="arrow-right" [size]="15"></app-icon>
+            {{ 'All requests' | t }} <app-icon name="arrow-right" [size]="15"></app-icon>
           </a>
         </div>
 
@@ -84,16 +84,16 @@
                 <span class="person-text">
                   <span class="person-name">{{ emp.firstName }} {{ emp.lastName }}</span>
                   <span class="person-sub">
-                    {{ typeLabels[leave.type] }} · {{ dateRange(leave.startDate, leave.endDate) }} · {{ dayCount(leave.startDate, leave.endDate) }}
+                    {{ typeLabels[leave.type] | t }} · {{ dateRange(leave.startDate, leave.endDate) }} · {{ dayCount(leave.startDate, leave.endDate) }}
                   </span>
                 </span>
               </a>
               <div class="row-actions">
                 <button class="btn btn-ghost btn-sm" type="button" [disabled]="busyId === leave._id" (click)="review(leave, 'rejected')">
-                  Decline
+                  {{ 'Decline' | t }}
                 </button>
                 <button class="btn btn-ok btn-sm" type="button" [disabled]="busyId === leave._id" (click)="review(leave, 'approved')">
-                  <app-icon name="check" [size]="15"></app-icon> Approve
+                  <app-icon name="check" [size]="15"></app-icon> {{ 'Approve' | t }}
                 </button>
               </div>
             </li>
@@ -101,8 +101,8 @@
           <ng-template #allClear>
             <div class="empty small">
               <div class="empty-icon"><app-icon name="check" [size]="22"></app-icon></div>
-              <h3>You're all caught up</h3>
-              <p>New leave requests show up here, ready to approve or decline.</p>
+              <h3>{{ 'You\'re all caught up' | t }}</h3>
+              <p>{{ 'New leave requests show up here, ready to approve or decline.' | t }}</p>
             </div>
           </ng-template>
         </ng-container>
@@ -111,8 +111,8 @@
       <!-- Who checked in today -->
       <section class="card flush">
         <div class="card-head">
-          <h2>Today</h2>
-          <a class="card-link" routerLink="/attendance">Record time <app-icon name="arrow-right" [size]="15"></app-icon></a>
+          <h2>{{ 'Today' | t }}</h2>
+          <a class="card-link" routerLink="/attendance">{{ 'Record time' | t }} <app-icon name="arrow-right" [size]="15"></app-icon></a>
         </div>
 
         <ul class="rows" *ngIf="loading">
@@ -141,8 +141,8 @@
           <ng-template #nobodyYet>
             <div class="empty small">
               <div class="empty-icon"><app-icon name="clock" [size]="22"></app-icon></div>
-              <h3>No check-ins yet</h3>
-              <p>Record arrivals on the Attendance page and they appear here.</p>
+              <h3>{{ 'No check-ins yet' | t }}</h3>
+              <p>{{ 'Record arrivals on the Attendance page and they appear here.' | t }}</p>
             </div>
           </ng-template>
         </ng-container>
@@ -151,8 +151,8 @@
       <!-- People per department, as bars -->
       <section class="card">
         <div class="card-head">
-          <h2>Headcount by department</h2>
-          <a class="card-link" routerLink="/departments">Departments <app-icon name="arrow-right" [size]="15"></app-icon></a>
+          <h2>{{ 'Headcount by department' | t }}</h2>
+          <a class="card-link" routerLink="/departments">{{ 'Departments' | t }} <app-icon name="arrow-right" [size]="15"></app-icon></a>
         </div>
         <ul class="bars" *ngIf="departments.length; else noDepartments">
           <li *ngFor="let d of departments">
@@ -168,15 +168,15 @@
           </li>
         </ul>
         <ng-template #noDepartments>
-          <p class="muted" *ngIf="!loading">No departments yet. <a routerLink="/departments">Create the first one</a>.</p>
+          <p class="muted" *ngIf="!loading">{{ 'No departments yet.' | t }} <a routerLink="/departments">{{ 'Create the first one' | t }}</a>.</p>
         </ng-template>
       </section>
 
       <!-- The most recent hires -->
       <section class="card">
         <div class="card-head">
-          <h2>Newest people</h2>
-          <a class="card-link" routerLink="/employees">Everyone <app-icon name="arrow-right" [size]="15"></app-icon></a>
+          <h2>{{ 'Newest people' | t }}</h2>
+          <a class="card-link" routerLink="/employees">{{ 'Everyone' | t }} <app-icon name="arrow-right" [size]="15"></app-icon></a>
         </div>
         <ul class="rows plain" *ngIf="newest.length; else noPeople">
           <li class="row" *ngFor="let e of newest">
@@ -184,14 +184,14 @@
               <app-avatar [first]="e.firstName" [last]="e.lastName" [photo]="e.photo" [size]="36"></app-avatar>
               <span class="person-text">
                 <span class="person-name">{{ e.firstName }} {{ e.lastName }}</span>
-                <span class="person-sub">{{ e.jobTitle || 'No job title yet' }}</span>
+                <span class="person-sub">{{ e.jobTitle || ('No job title yet' | t) }}</span>
               </span>
             </a>
             <span class="muted num joined">{{ e.hireDate | date: 'd MMM y' : 'UTC' }}</span>
           </li>
         </ul>
         <ng-template #noPeople>
-          <p class="muted" *ngIf="!loading">No employees yet. <a routerLink="/employees/new">Add the first one</a>.</p>
+          <p class="muted" *ngIf="!loading">{{ 'No employees yet.' | t }} <a routerLink="/employees/new">{{ 'Add the first one' | t }}</a>.</p>
         </ng-template>
       </section>
     </div>

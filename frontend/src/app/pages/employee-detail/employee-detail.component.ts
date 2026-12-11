@@ -4,6 +4,7 @@ import { ApiService, errorMessage } from '../../core/api.service';
 import { clockTime, dateRange, dayCount, hoursWorked, since } from '../../core/dates';
 import { CONTRACT_LABELS, LEAVE_STATUS_LABELS, LEAVE_TYPE_LABELS, STATUS_LABELS } from '../../core/labels';
 import { EmployeeDetail } from '../../core/models';
+import { t } from '../../core/i18n';
 
 /**
  * One employee's profile: contact, job and personal details, their leave
@@ -55,7 +56,7 @@ export class EmployeeDetailComponent implements OnInit {
       },
       error: (e) => {
         this.data = undefined;
-        this.error = e?.status === 404 || e?.status === 400 ? 'This employee does not exist, or was deleted.' : errorMessage(e);
+        this.error = e?.status === 404 || e?.status === 400 ? t('This employee does not exist, or was deleted.') : errorMessage(e);
         this.loading = false;
       },
     });

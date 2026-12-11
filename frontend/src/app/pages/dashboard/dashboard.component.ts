@@ -6,6 +6,7 @@ import { dateRange, dayCount, localDay } from '../../core/dates';
 import { LEAVE_TYPE_LABELS } from '../../core/labels';
 import { Attendance, DashboardStats, Department, Employee, Leave, Page } from '../../core/models';
 import { PendingLeavesService } from '../../core/pending-leaves.service';
+import { t } from '../../core/i18n';
 
 /**
  * The home screen: a greeting, today's numbers, the leave requests waiting for
@@ -73,7 +74,7 @@ export class DashboardComponent implements OnInit {
   /** "Good morning" before 12:00, "Good afternoon" before 18:00, then "Good evening". */
   get greeting(): string {
     const hour = this.now.getHours();
-    return hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    return t(hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
   }
 
   /** First word of the HR name from backend/.env (HR_NAME). */

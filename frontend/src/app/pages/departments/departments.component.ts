@@ -3,6 +3,7 @@ import { NgForm } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { ApiService, errorMessage } from '../../core/api.service';
 import { Department, Employee, Page } from '../../core/models';
+import { t } from '../../core/i18n';
 
 /** The add / edit panel's fields. id is null when adding a new department. */
 interface DepartmentDraft {
@@ -77,10 +78,10 @@ export class DepartmentsComponent implements OnInit {
 
   /** "4 departments · 17 people" under the title. */
   get summary(): string {
-    if (this.loading && !this.departments.length) return 'Loading…';
+    if (this.loading && !this.departments.length) return t('Loading…');
     const count = this.departments.length;
     const people = this.departments.reduce((sum, d) => sum + d.headcount, 0);
-    return `${count} ${count === 1 ? 'department' : 'departments'} · ${people} ${people === 1 ? 'person' : 'people'}`;
+    return `${count} ${t(count === 1 ? 'department' : 'departments')} · ${people} ${t(people === 1 ? 'person' : 'people')}`;
   }
 
   // ----- Add / edit panel -----
@@ -107,7 +108,7 @@ export class DepartmentsComponent implements OnInit {
     if (!this.editing) return;
     if (form.invalid) {
       form.control.markAllAsTouched();
-      this.formError = 'Give the department a name.';
+      this.formError = t('Give the department a name.');
       return;
     }
     this.saving = true;

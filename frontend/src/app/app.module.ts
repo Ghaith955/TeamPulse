@@ -1,4 +1,7 @@
-import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { APP_INITIALIZER, LOCALE_ID, NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeAr from '@angular/common/locales/ar';
+import localeFr from '@angular/common/locales/fr';
 import { BrowserModule } from '@angular/platform-browser';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -7,6 +10,9 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AuthInterceptor } from './core/auth.interceptor';
 import { AuthService } from './core/auth.service';
+import { LOCALE } from './core/i18n';
+import { LanguageSwitchComponent } from './core/language-switch.component';
+import { TPipe } from './core/t.pipe';
 import { AvatarComponent } from './shared/avatar.component';
 import { EmployeeCardComponent } from './shared/employee-card/employee-card.component';
 import { IconComponent } from './shared/icon.component';
@@ -19,6 +25,10 @@ import { EmployeeListComponent } from './pages/employee-list/employee-list.compo
 import { LeavesComponent } from './pages/leaves/leaves.component';
 import { LoginComponent } from './pages/login/login.component';
 
+// Dates and numbers follow the chosen language (see core/i18n.ts).
+registerLocaleData(localeFr);
+registerLocaleData(localeAr);
+
 /**
  * The root module: lists every component of the app (declarations), the Angular
  * features they use (imports) and app-wide services (providers).
@@ -26,6 +36,8 @@ import { LoginComponent } from './pages/login/login.component';
 @NgModule({
   declarations: [
     AppComponent,
+    TPipe,
+    LanguageSwitchComponent,
     IconComponent,
     AvatarComponent,
     EmployeeCardComponent,
@@ -45,6 +57,7 @@ import { LoginComponent } from './pages/login/login.component';
     AppRoutingModule,
   ],
   providers: [
+    { provide: LOCALE_ID, useValue: LOCALE },
     // Every HTTP request passes through AuthInterceptor (adds the session cookie).
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     // Before the first page shows, ask the backend whether a session already exists,
