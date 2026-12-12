@@ -15,7 +15,7 @@ function read(name, { fallback, minLength } = {}) {
 const env = {
   port: Number(process.env.PORT) || 3000,
   mongoUri: read('MONGO_URI', { fallback: 'mongodb://127.0.0.1:27017/employee_mgmt' }),
-  clientUrl: read('CLIENT_URL', { fallback: 'http://localhost:4200' }),
+  clientUrl: read('CLIENT_URL', { fallback: process.env.RENDER_EXTERNAL_URL || 'http://localhost:4200' }),
   // Signs the session tokens. 64 random hex characters = 256 bits.
   jwtSecret: read('JWT_SECRET', { minLength: 32 }),
   isProduction: process.env.NODE_ENV === 'production',

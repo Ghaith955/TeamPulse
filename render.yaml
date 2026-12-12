@@ -1,0 +1,22 @@
+# One Render web service: builds the Angular app, then Express serves it and the API.
+services:
+  - type: web
+    name: teampulse
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI      # MongoDB Atlas connection string
+        sync: false
+      - key: HR_EMAIL
+        sync: false
+      - key: HR_PASSWORD    # at least 12 characters
+        sync: false

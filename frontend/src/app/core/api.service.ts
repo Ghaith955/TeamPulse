@@ -3,8 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { t } from './i18n';
 
-/** Where the Express API runs (see backend/.env PORT). */
-export const API_URL = 'http://localhost:3000/api';
+/** The API lives on the same origin: Express serves the app in production, and `ng serve` proxies /api (proxy.conf.json). */
+export const API_URL = '/api';
 
 /**
  * Turns an HTTP error into one sentence for the screen.
